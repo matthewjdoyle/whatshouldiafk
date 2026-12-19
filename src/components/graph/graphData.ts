@@ -7,13 +7,21 @@ const formatSigned = new Intl.NumberFormat('en', {
   maximumFractionDigits: 2,
   signDisplay: 'exceptZero',
 }).format;
+const formatSignedWhole = new Intl.NumberFormat('en', {
+  maximumFractionDigits: 0,
+  signDisplay: 'exceptZero',
+}).format;
 
 interface Metric {
   label: string;
   axisLabel?: string;
+  /** Row label in the scatter tooltip, where the value is shown without its unit. */
+  shortLabel?: string;
   usesPrices?: boolean;
   value: (result: MethodResult) => number | null;
   format: (value: number) => string;
+  /** The value without its unit, for places where a label already names it. */
+  formatValue: (value: number) => string;
 }
 
 export const metrics = {
@@ -21,34 +29,42 @@ export const metrics = {
     label: 'XP/hr',
     value: result => result.method.xp.perHour,
     format: value => `${formatNumber(value)} XP/hr`,
+    formatValue: formatNumber,
   },
   profit: {
     label: 'Net GP/hr',
     usesPrices: true,
     value: result => result.profitPerHour,
     format: value => `${formatSigned(value)} GP/hr`,
+    formatValue: formatSignedWhole,
   },
   afk: {
     label: 'Typical AFK time',
     axisLabel: 'Typical AFK time (s)',
+    shortLabel: 'AFK time',
     value: result => result.method.afk.typicalSeconds,
     format: formatAfk,
+    formatValue: formatAfk,
   },
   interactions: {
     label: 'Interactions/hr',
     value: result => result.method.afk.interactionsPerHour,
     format: value => `${formatNumber(value)} interactions/hr`,
+    formatValue: formatNumber,
   },
   level: {
     label: 'Required level',
+    shortLabel: 'Level',
     value: result => result.method.level,
     format: value => `Level ${formatNumber(value)}`,
+    formatValue: formatNumber,
   },
   gpXp: {
     label: 'Net GP/XP',
     usesPrices: true,
     value: getGpPerXp,
     format: value => `${formatSigned(value)} GP/XP`,
+    formatValue: formatSigned,
   },
 } satisfies Record<string, Metric>;
 

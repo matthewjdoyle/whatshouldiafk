@@ -179,10 +179,19 @@ export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Pr
             ))}
             <div
               style={{ left: '50%', width: 208 }}
-              className={`absolute -translate-x-1/2 rounded-md border border-border-main bg-surface p-2 text-center text-xs shadow-lg ${(previewTop ?? 0) > height - previewHeight / 2 - 80 ? 'bottom-full mb-1' : 'top-full mt-1'}`}
+              className={`absolute -translate-x-1/2 rounded-md border border-border-main bg-surface p-2.5 text-xs shadow-lg ${(previewTop ?? 0) > height - previewHeight / 2 - 80 ? 'bottom-full mb-1' : 'top-full mt-1'}`}
             >
               <p className="font-semibold text-main">{activeSpot.members.length === 1 ? activeSpot.members[0].result.method.name : `${activeSpot.members.length} methods at this point`}</p>
-              <p className="mt-0.5 text-sub">{xAxis.format(activeSpot.members[0].x)} · {yAxis.format(activeSpot.members[0].y)}</p>
+              <dl className="mt-1 grid grid-cols-[auto_auto] justify-between gap-x-4 gap-y-0.5">
+                {([['y', yAxis, activeSpot.members[0].y], ['x', xAxis, activeSpot.members[0].x]] as const).map(([axis, metric, value]) => (
+                  <div key={axis} className="contents">
+                    <dt className="text-sub">{metric.shortLabel ?? metric.label}</dt>
+                    <dd className={`text-right font-medium tabular-nums ${metric.usesPrices && value > 0 ? 'text-profit' : metric.usesPrices && value < 0 ? 'text-loss' : 'text-main'}`}>
+                      {metric.formatValue(value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
         </div>
