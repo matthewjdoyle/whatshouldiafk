@@ -71,7 +71,7 @@ try {
       const url = new URL(request.url());
       if (url.origin === origin) {
         const path = url.pathname === '/' ? '/index.html' : url.pathname;
-        if (!/^\/(?:assets\/)?[\w.-]+$/.test(path) && !/^\/osrs\/(?:skills\/[a-z]+\.png|runescape\.ttf)$/.test(path)) return request.abort();
+        if (!/^\/(?:assets\/)?[\w.-]+$/.test(path) && !/^\/osrs\/(?:skills\/[a-z]+\.png|ui\/[a-z-]+\.png|runescape\.ttf)$/.test(path)) return request.abort();
         const body = await readFile(new URL(`.${path}`, dist));
         return request.respond({ status: 200, contentType: types[path.split('.').pop()], body });
       }

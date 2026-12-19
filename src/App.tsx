@@ -22,10 +22,12 @@ const methods = methodsData as MethodDefinition[];
 // Shared look for the compact, inline-labelled controls in the filter bar.
 const controlShell = 'h-8 w-full min-w-0 sm:w-auto flex items-center rounded border border-border-main bg-input text-sm text-main hover:border-muted focus-within:border-accent focus-within:ring-1 focus-within:ring-accent transition-colors';
 const controlButton = 'gap-2 px-2.5 outline-none cursor-pointer whitespace-nowrap';
-const controlLabel = 'text-xs text-muted whitespace-nowrap';
 const controlSelect = 'appearance-none h-full w-full rounded bg-input pr-8 text-sm text-main outline-none cursor-pointer';
 const checkbox = 'rounded bg-input border-border-main accent-accent text-accent focus:ring-accent cursor-pointer';
 const allSkills = Array.from(new Set(methods.map(m => m.skill))).sort();
+// The filter bar labels its controls with OSRS interface icons. Each keeps its text for screen readers.
+const osrsIcon = (name: string) => `${import.meta.env.BASE_URL}osrs/ui/${name}.png`;
+const filterIcon = 'osrs-icon w-6 h-6 shrink-0 object-contain';
 
 function App() {
   const { prices, mapping, volumes, refresh } = useMarketData();
@@ -195,9 +197,13 @@ function App() {
                   aria-labelledby="skill-filter-label skill-filter-value"
                   aria-expanded={isSkillSelectorOpen}
                   onClick={() => setIsSkillSelectorOpen(!isSkillSelectorOpen)}
+                  title="Skills"
                   className={`${controlShell} ${controlButton}`}
                 >
-                  <span id="skill-filter-label" className={controlLabel}>Skills</span>
+                  <span id="skill-filter-label" className="flex shrink-0 items-center">
+                    <img src={osrsIcon('skills')} alt="" className={filterIcon} />
+                    <span className="sr-only">Skills</span>
+                  </span>
                   <span id="skill-filter-value" className="truncate">{selectedSkills.length === 0 ? 'All' : `${selectedSkills.length} selected`}</span>
                   <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted ml-auto shrink-0" />
                 </button>
@@ -252,10 +258,13 @@ function App() {
                   aria-expanded={isGearSelectorOpen}
                   aria-controls="gear-filter-options"
                   onClick={() => setIsGearSelectorOpen(!isGearSelectorOpen)}
-                  title="Each method uses the best setup your selected gear allows."
+                  title="Gear owned. Each method uses the best setup your selected gear allows."
                   className={`${controlShell} ${controlButton}`}
                 >
-                  <span id="gear-filter-label" className={controlLabel}>Gear Owned</span>
+                  <span id="gear-filter-label" className="flex shrink-0 items-center">
+                    <img src={osrsIcon('equipment')} alt="" className={filterIcon} />
+                    <span className="sr-only">Gear Owned</span>
+                  </span>
                   <span id="gear-filter-value" className="truncate">{ownedGear.length === allGearIds.length ? 'All' : ownedGear.length === 0 ? 'None' : `${ownedGear.length} of ${allGearIds.length}`}</span>
                   <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted ml-auto shrink-0" />
                 </button>
@@ -286,13 +295,16 @@ function App() {
                 )}
               </div>
 
-              <div className={`${controlShell} relative`}>
-                <label htmlFor="min-afk" className={`${controlLabel} pointer-events-none absolute left-2.5`}>Min AFK</label>
+              <div className={`${controlShell} relative`} title="Minimum AFK time">
+                <label htmlFor="min-afk" className="pointer-events-none absolute left-2 flex items-center">
+                  <img src={osrsIcon('stopwatch')} alt="" className={filterIcon} />
+                  <span className="sr-only">Min AFK</span>
+                </label>
                 <select
                   id="min-afk"
                   value={minAfk}
                   onChange={e => setMinAfk(Number(e.target.value))}
-                  className={`${controlSelect} pl-[4.25rem]`}
+                  className={`${controlSelect} pl-9`}
                 >
                   <option value={0}>Any</option>
                   <option value={30}>≥ 30s</option>
@@ -302,50 +314,58 @@ function App() {
                 <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
-              <div className={`${controlShell} relative`}>
-                <label htmlFor="min-xp" className={`${controlLabel} pointer-events-none absolute left-2.5`}>Min XP/hr</label>
+              <div className={`${controlShell} relative`} title="Minimum XP/hr">
+                <label htmlFor="min-xp" className="pointer-events-none absolute left-2.5 flex items-center gap-1 text-main">
+                  <span aria-hidden="true">≥</span>
+                  <span aria-hidden="true" className="osrs-xp">XP</span>
+                  <span className="sr-only">Min XP/hr</span>
+                </label>
                 <select
                   id="min-xp"
                   value={minXp}
                   onChange={e => setMinXp(Number(e.target.value))}
-                  className={`${controlSelect} pl-[4.75rem]`}
+                  className={`${controlSelect} pl-11`}
                 >
                   <option value={0}>Any</option>
-                  <option value={20000}>≥ 20k</option>
-                  <option value={40000}>≥ 40k</option>
-                  <option value={60000}>≥ 60k</option>
+                  <option value={20000}>20k</option>
+                  <option value={40000}>40k</option>
+                  <option value={60000}>60k</option>
                 </select>
                 <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 lg:border-l lg:border-border-main lg:pl-3">
-              <label className="flex items-center gap-2 text-sm cursor-pointer text-main whitespace-nowrap">
+              <label className="flex items-center gap-2 text-sm cursor-pointer text-main whitespace-nowrap"
+                title="Profitable only. Hides methods without confirmed profit at current GE prices.">
                 <input
                   type="checkbox"
                   checked={profitableOnly}
                   onChange={e => setProfitableOnly(e.target.checked)}
                   className={checkbox}
                 />
-                <span>Profitable only</span>
+                <img src={osrsIcon('profit')} alt="" className={filterIcon} />
+                <span className="sr-only">Profitable only</span>
               </label>
 
               <label className={`flex items-center gap-2 text-sm text-main whitespace-nowrap ${player.profile ? 'cursor-pointer' : 'opacity-60'}`}
-                title={player.profile ? `Filter by ${player.profile.displayName}'s skill levels. Quests and other unlocks are not checked.` : 'Load an RSN in the header to filter by skill levels.'}>
+                title={player.profile ? `RSN level filter. Filter by ${player.profile.displayName}'s skill levels. Quests and other unlocks are not checked.` : 'RSN level filter. Load an RSN in the header to filter by skill levels.'}>
                 <input id="player-skill-filter" type="checkbox" checked={player.enabled} disabled={!player.profile}
                   onChange={event => player.setEnabled(event.target.checked)}
                   className={checkbox} />
-                <span>RSN level filter</span>
+                <img src={osrsIcon('rsn-levels')} alt="" className={filterIcon} />
+                <span className="sr-only">RSN level filter</span>
               </label>
 
               <label className={`flex items-center gap-2 text-sm text-main whitespace-nowrap ${alchAllowed ? 'cursor-pointer' : 'opacity-60'}`}
                 title={alchAllowed
-                  ? 'Value commonly alched items at their high alch price, less a nature rune per cast. Other items keep their GE price.'
-                  : `High Level Alchemy needs ${highAlchemyLevel} Magic. ${player.profile?.displayName ?? 'This player'} has ${levels?.Magic}.`}>
+                  ? 'High alch. Value commonly alched items at their high alch price, less a nature rune per cast. Other items keep their GE price.'
+                  : `High alch. High Level Alchemy needs ${highAlchemyLevel} Magic. ${player.profile?.displayName ?? 'This player'} has ${levels?.Magic}.`}>
                 <input id="high-alch-toggle" type="checkbox" checked={alching} disabled={!alchAllowed}
                   onChange={event => setHighAlch(event.target.checked)}
                   className={checkbox} />
-                <span>High alch</span>
+                <img src={osrsIcon('high-alch')} alt="" className={filterIcon} />
+                <span className="sr-only">High alch</span>
               </label>
             </div>
 
@@ -423,7 +443,7 @@ function App() {
               <h3 className="text-lg font-semibold text-accent">How does the RSN level filter work?</h3>
               <p>
                 Enter your RuneScape name in the header and press Enter or use the refresh icon to load your levels.
-                Hover over or focus the field to see your skill tab. Enable “RSN level filter” to show methods whose
+                Hover over or focus the field to see your skill tab. Tick the RSN level filter (the head with a bar chart) to show methods whose
                 primary and secondary skill requirements you meet. Quests, diaries, membership, and equipment still
                 need checking separately, and listed XP and profit rates may assume higher levels or specific setups.
                 Unknown levels do not exclude methods from the filter.
@@ -438,7 +458,7 @@ function App() {
             <div id="high-alch-info" className="space-y-2">
               <h3 className="text-lg font-semibold text-accent">How does the High alch option work?</h3>
               <p>
-                Tick “High alch” to value commonly alched items at their High Level Alchemy price instead of their GE price.
+                Tick the High alch option (the High Level Alchemy icon) to value commonly alched items at their High Level Alchemy price instead of their GE price.
                 The list covers items that usually alch for more than they sell for, like Magic longbows, bracelets and most
                 Sailing repair kits. It also covers equipment from shipwreck salvage, which is easier to alch at sea than to
                 carry back to the GE. Everything else keeps its GE price, so rows like logs, fish and potions don't change.
@@ -455,7 +475,7 @@ function App() {
               <h3 className="text-lg font-semibold text-accent">How does the Gear Owned filter work?</h3>
               <p>
                 Some methods have a faster or more AFK version that needs extra gear, like a Fish barrel or a Reagent pouch.
-                Tick the gear you own under "Gear Owned" and each method shows the best version you can use, with the setup in its name.
+                Tick the gear you own under Gear Owned (the equipment tab icon) and each method shows the best version you can use, with the setup in its name.
                 Everything is ticked by default. Herblore potions use every ticked item that helps, and pick the
                 Alchemist's amulet over the Amulet of chemistry when you have both. Untick the Amulet of chemistry
                 if you'd rather not spend them.

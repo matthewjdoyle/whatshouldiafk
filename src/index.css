@@ -39,6 +39,14 @@
   filter: var(--theme-icon-filter);
 }
 
+/* "XP" in the in-game font, shadowed like an XP drop. */
+.osrs-xp {
+  font-family: "RuneScape", monospace;
+  font-size: 16px;
+  line-height: 1;
+  text-shadow: 1px 1px var(--theme-bg-app);
+}
+
 .osrs-skill-level, .osrs-skill-base {
   position: absolute;
   font-size: 16px;
