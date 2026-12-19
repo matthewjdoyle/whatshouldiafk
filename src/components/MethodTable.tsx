@@ -1,12 +1,25 @@
 import React, { useState, useRef, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import type { MethodResult } from '../calculations/profit';
+import type { MethodResult, PricedItem } from '../calculations/profit';
 import { formatGp, getGpPerXp } from '../calculations/profit';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { formatAfk, getMethodIconUrl } from './methodPresentation';
+import { describeAlchedPrice, formatAfk, getMethodIconUrl, highAlchIconUrl } from './methodPresentation';
 import { useHoverPopout } from './useHoverPopout';
 import MarketDepthCell, { MarketDepthHeader } from './MarketDepthCell';
+
+const AlchIcon: React.FC = () => (
+  <>
+    <img src={highAlchIconUrl} alt="" className="osrs-icon w-3.5 h-3.5 object-contain shrink-0" />
+    <span className="sr-only">High alch </span>
+  </>
+);
+
+function describeAlchItem(item: PricedItem): string {
+  return item.isInput ? 'One nature rune per High Level Alchemy cast.' : describeAlchedPrice(item.geNetPrice);
+}
+
+const itemKey = (item: PricedItem) => `${item.isInput ? 'in' : 'out'}-${item.id}${item.alch ? '-alch' : ''}`;
 
 const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
   const { isOpen, triggerRef, open, scheduleClose, style } = useHoverPopout<HTMLDivElement>(288);
@@ -38,7 +51,7 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
           }
 
           return (
-            <div key={ip.id} className="flex justify-between items-center w-40">
+            <div key={itemKey(ip)} className="flex justify-between items-center w-40">
               <button
                 type="button"
                 onClick={async (e) => {
@@ -55,7 +68,8 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
               >
                 {prefix}{ip.name}
               </button>
-              <span className="text-muted whitespace-nowrap">
+              <span className="text-muted whitespace-nowrap inline-flex items-center gap-1" title={ip.alch ? describeAlchItem(ip) : undefined}>
+                {ip.alch && <AlchIcon />}
                 {displayPrice === null ? 'Unavailable' : `${displayPrice.toLocaleString()} gp`}
               </span>
             </div>
@@ -149,8 +163,11 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
                 }
 
                 return (
-                  <div key={ip.id} className="flex justify-between items-center text-xs">
-                    <span className={`${ip.isInput ? 'text-loss-dim' : 'text-profit-dim'} truncate mr-2 flex-1`}>{ip.name}</span>
+                  <div key={itemKey(ip)} className="flex justify-between items-center text-xs" title={ip.alch ? describeAlchItem(ip) : undefined}>
+                    <span className={`${ip.isInput ? 'text-loss-dim' : 'text-profit-dim'} truncate mr-2 flex-1 inline-flex items-center gap-1`}>
+                      {ip.alch && <AlchIcon />}
+                      <span className="truncate">{ip.name}</span>
+                    </span>
                     <div className="flex items-center text-muted whitespace-nowrap gap-2 justify-end">
                       {!result.method.id.includes('plank-make') && <span className="w-12 text-right">{rateStr}</span>}
                       <span className={result.method.id.includes('plank-make') ? "text-right" : "w-20 text-right"}>{valStr}</span>
@@ -442,13 +459,13 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
                     )}
                     {showDepthColumn && (
                       <td className="p-4">
-                        <MarketDepthCell depth={result.marketDepth} available={depthAvailable} />
+                        <MarketDepthCell depth={result.marketDepth} available={depthAvailable} alched={result.itemPrices.some(ip => !ip.isInput && ip.alch)} />
                       </td>
                     )}
                     {showGeLimitColumn && (
                       <td className="p-4 text-xs text-muted">
                         {result.itemPrices.filter(ip => ip.isInput && ip.limit).map((ip) => (
-                          <div key={ip.id} className="flex justify-between items-center w-32">
+                          <div key={itemKey(ip)} className="flex justify-between items-center w-32">
                             <span className="truncate pr-2">{ip.name}</span>
                             <span>{`${(ip.limit || 0).toLocaleString()}/4h`}</span>
                           </div>

@@ -1,4 +1,4 @@
-import type { ItemMapping, MethodResult } from './profit.ts';
+import type { ItemMapping, PricedItem } from './profit.ts';
 
 /** Units traded per item over the last 24 hours, keyed by item ID. */
 export type Volumes = Record<string, number>;
@@ -34,14 +34,15 @@ export interface MarketDepth {
  * 10% of its output value, so a rare low-value drop doesn't define it.
  */
 export function getMarketDepth(
-  itemPrices: MethodResult['itemPrices'],
+  itemPrices: readonly PricedItem[],
   volumes: Volumes | null,
   mapping: Record<string, ItemMapping>,
 ): MarketDepth | null {
   if (!volumes) return null;
   const outputs: (OutputDepth & { value: number })[] = [];
   for (const item of itemPrices) {
-    if (item.isInput || item.amountPerHour <= 0 || currencyIds.has(item.id)) continue;
+    // Alched outputs never reach the GE.
+    if (item.isInput || item.alch || item.amountPerHour <= 0 || currencyIds.has(item.id)) continue;
     // The volume feed omits items with no trades. The mapping tells those apart from untradeable items.
     const dailyVolume = volumes[item.id] ?? (mapping[item.id] ? 0 : undefined);
     if (dailyVolume === undefined) continue;

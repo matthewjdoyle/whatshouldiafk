@@ -18,10 +18,12 @@ const allPrices = Object.fromEntries([...methods, ...methods.flatMap(method => m
 // Every output trades 1m a day, except cannonballs: one hour of the standard method is 1% of their volume.
 const volumes = Object.fromEntries(Object.keys(allPrices).map(id => [id, { highPriceVolume: 500_000, lowPriceVolume: 500_000 }]));
 volumes[2] = { highPriceVolume: 116_000, lowPriceVolume: 100_000 };
+// A cheap nature rune, so the High alch fixture differs clearly from the GE value.
+allPrices[561] = { high: 100, low: 100 };
 const partialPrices = { ...allPrices };
 delete partialPrices[2353];
 const playerLevels = Object.fromEntries(skillNames.map(skill => [skill, 99]));
-Object.assign(playerLevels, { Smithing: 35, Fishing: 87, Cooking: 72, Agility: 45, Strength: 44, Sailing: 72, Woodcutting: 80, Fletching: 1 });
+Object.assign(playerLevels, { Smithing: 35, Fishing: 87, Cooking: 72, Agility: 45, Strength: 44, Sailing: 72, Woodcutting: 80, Fletching: 1, Magic: 50 });
 delete playerLevels.Mining;
 const playerResponse = username => ({
   username, displayName: username === 'test player' ? 'Test Player' : 'Limited',
@@ -110,12 +112,12 @@ try {
   const waitForText = (selector, text) => page.waitForFunction((selector, text) =>
     document.querySelector(selector)?.textContent.includes(text), {}, selector, text);
   const status = () => page.$eval('#market-status', node => node.textContent);
-  const row = () => page.$eval('#methods-panel table', (table, name) => {
+  const row = (methodName = cannonballs) => page.$eval('#methods-panel table', (table, name) => {
     const row = [...table.tBodies[0].rows].find(row => row.querySelector('[data-column="method"]')?.innerText.includes(name));
     return row && Object.fromEntries([...table.tHead.rows[0].cells].map((heading, index) =>
       [heading.textContent.trim(), row.cells[index].innerText],
     ));
-  }, cannonballs);
+  }, methodName);
   const refreshButton = '[aria-label="Refresh GE prices"]';
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -528,6 +530,29 @@ try {
   await page.mouse.move(0, 0);
   await page.waitForSelector('[role="tooltip"]', { hidden: true });
 
+  // High alch revalues listed outputs only, adds the nature runes, and drops alched items from depth.
+  const longbows = 'Stringing Magic Longbows';
+  const magicLogs = 'Magic trees';
+  const offLongbows = await row(longbows);
+  const offLogs = await row(magicLogs);
+  assert.equal(offLongbows['Profit/hr'], '-1.68m');
+  assert.equal(offLongbows['Market Depth'], '0.2%');
+  await page.click('#high-alch-toggle');
+  await page.waitForFunction(name => [...document.querySelectorAll('#methods-panel tbody tr')]
+    .find(row => row.innerText.includes(name))?.innerText.includes('Nature rune'), {}, longbows);
+  const onLongbows = await row(longbows);
+  assert.equal(onLongbows['Profit/hr'], '-931k', '1,650 bows at 1,536 gp, less 1,650 nature runes at 100 gp');
+  assert.match(onLongbows.Economics, /Nature rune[\s\S]*100 gp/);
+  assert.match(onLongbows.Economics, /Magic longbow[\s\S]*1,536 gp/);
+  assert.doesNotMatch(onLongbows.Economics, /casts/);
+  assert.equal(onLongbows['Market Depth'], 'Alched');
+  assert.deepEqual(await row(magicLogs), offLogs, 'Unlisted outputs keep their GE value');
+  assert.equal(await page.evaluate(() => localStorage.getItem('afk-highAlch')), 'true');
+  await page.click('#high-alch-toggle');
+  await page.waitForFunction(name => ![...document.querySelectorAll('#methods-panel tbody tr')]
+    .find(row => row.innerText.includes(name))?.innerText.includes('Nature rune'), {}, longbows);
+  assert.deepEqual(await row(longbows), offLongbows, 'Turning High alch off restores GE values');
+
   await page.click('::-p-aria(Average Gem Loot)');
   await page.waitForSelector('#info-panel', { visible: true });
   await page.waitForSelector('#crab-profit.bg-surface-hover');
@@ -581,7 +606,12 @@ try {
   await page.mouse.move(0, 0);
   await page.waitForSelector('#player-levels-popout', { hidden: true });
   const tableNames = () => page.$$eval('#methods-panel tbody tr', rows => rows.map(row => row.querySelector('[data-column="method"]')?.innerText ?? ''));
+  // With 50 Magic, the RSN level filter turns High alch off but keeps the saved choice.
+  await page.click('#high-alch-toggle');
   await page.click('#player-skill-filter');
+  assert.deepEqual(await page.$eval('#high-alch-toggle', node => [node.disabled, node.checked]), [true, false]);
+  assert.match(await page.$eval('#high-alch-toggle', node => node.closest('label').title), /needs 55 Magic\. Test Player has 50/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('afk-highAlch')), 'true');
   assert.equal(await page.$eval('#player-skill-filter', node => node.closest('section').getAttribute('aria-label')), 'Method filters');
   const expected = resolveMethods(methods, allGearIds, playerLevels);
   assert.ok(expected.every(method => meetsSkillRequirements(method, playerLevels)));
@@ -724,11 +754,12 @@ try {
   assert.equal(await page.$eval('#player-skill-filter', node => node.disabled && !node.checked), true);
   assert.equal(await page.evaluate(() => localStorage.getItem('afk-player-v1')), null);
   assert.equal((await tableNames()).length, shownMethods.length);
+  assert.deepEqual(await page.$eval('#high-alch-toggle', node => [node.disabled, node.checked]), [false, true], 'Clearing the player restores the saved High alch choice');
   await page.reload({ waitUntil: 'domcontentloaded' });
   assert.equal(await page.$eval('#player-rsn', node => node.value), '');
   assert.equal(playerRequests.length, 5);
   assert.deepEqual(errors, []);
-  console.log('Browser smoke passed for synchronized table scrollbars, viewport-sticky scrolling, pinned method icons, responsive columns and themes, GE, exact scatter coordinates, space-aware idle icons, nearest-point picking, large centered borderless hover icons, coincident icon galleries and Next cycling, non-modal popouts and dismissal, responsive scatter layout, bars, FAQ, header lookup/reload, OSRS skill layout and icons, hover/focus/Escape, eligibility, owned gear setups, saved levels, errors, cooldown, clearing, and responsive themes.');
+  console.log('Browser smoke passed for synchronized table scrollbars, viewport-sticky scrolling, pinned method icons, responsive columns and themes, GE, exact scatter coordinates, space-aware idle icons, nearest-point picking, large centered borderless hover icons, coincident icon galleries and Next cycling, non-modal popouts and dismissal, responsive scatter layout, bars, FAQ, header lookup/reload, OSRS skill layout and icons, hover/focus/Escape, eligibility, owned gear setups, High alch valuation and its Magic gate, saved levels, errors, cooldown, clearing, and responsive themes.');
 } finally {
   await browser.close();
 }

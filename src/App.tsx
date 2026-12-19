@@ -4,6 +4,7 @@ import { useMarketData } from './hooks/useMarketData';
 import { usePlayerData } from './hooks/usePlayerData';
 import PlayerLookup from './components/PlayerLookup';
 import { calculateMethod, hasConfirmedProfit } from './calculations/profit';
+import { canHighAlch, highAlchemyLevel, highAlchStorageKey } from './calculations/alching';
 import { allGearIds, gearOptions, ownedGearStorageKey, readOwnedGear, resolveMethods, type GearId, type MethodDefinition } from './calculations/gear';
 import methodsData from './data/methods.json';
 import MethodTable from './components/MethodTable';
@@ -38,6 +39,7 @@ function App() {
   const [minXp, setMinXp] = useLocalStorage<number>('afk-minXp', 0);
   const [profitableOnly, setProfitableOnly] = useLocalStorage<boolean>('afk-profitableOnly', false);
   const [selectedSkills, setSelectedSkills] = useLocalStorage<string[]>('afk-selectedSkills', []);
+  const [highAlch, setHighAlch] = useLocalStorage<boolean>(highAlchStorageKey, false);
   const [isSkillSelectorOpen, setIsSkillSelectorOpen] = useState(false);
   const [storedGear, setOwnedGear] = useLocalStorage<GearId[]>(ownedGearStorageKey, allGearIds);
   const ownedGear = readOwnedGear(storedGear);
@@ -68,12 +70,15 @@ function App() {
   const itemMapping = mapping.status === 'ready' ? mapping.data : {};
   const dailyVolumes = volumes.status === 'ready' ? volumes.data : null;
   const levels = player.enabled && player.profile ? player.profile.levels : undefined;
+  // With the RSN level filter on, a known Magic level under 55 turns alching off without changing the saved choice.
+  const alchAllowed = canHighAlch(levels);
+  const alching = highAlch && alchAllowed;
   const candidates = resolveMethods(methods, ownedGear, levels).filter(method => {
     if (method.afk.typicalSeconds < minAfk) return false;
     if (method.xp.perHour < minXp) return false;
     if (selectedSkills.length > 0 && !selectedSkills.includes(method.skill)) return false;
     return true;
-  }).map(method => calculateMethod(method, latestPrices, itemMapping, dailyVolumes));
+  }).map(method => calculateMethod(method, latestPrices, itemMapping, dailyVolumes, { highAlch: alching }));
   const filteredResults = profitableOnly ? candidates.filter(hasConfirmedProfit) : candidates;
 
   let emptyResultsMessage = 'No methods match your filters.';
@@ -332,6 +337,16 @@ function App() {
                   className={checkbox} />
                 <span>RSN level filter</span>
               </label>
+
+              <label className={`flex items-center gap-2 text-sm text-main whitespace-nowrap ${alchAllowed ? 'cursor-pointer' : 'opacity-60'}`}
+                title={alchAllowed
+                  ? 'Value commonly alched items at their high alch price, less a nature rune per cast. Other items keep their GE price.'
+                  : `High Level Alchemy needs ${highAlchemyLevel} Magic. ${player.profile?.displayName ?? 'This player'} has ${levels?.Magic}.`}>
+                <input id="high-alch-toggle" type="checkbox" checked={alching} disabled={!alchAllowed}
+                  onChange={event => setHighAlch(event.target.checked)}
+                  className={checkbox} />
+                <span>High alch</span>
+              </label>
             </div>
 
             {activeTab === 'methods' && (
@@ -417,6 +432,22 @@ function App() {
                 Player levels are fetched through <a href="https://wiseoldman.net" target="_blank" rel="noreferrer" className="text-accent hover:underline">Wise Old Man</a>,
                 which records a public hiscores snapshot when you look up or refresh an RSN here.
                 You do not need an account or to visit their site. Hiscores reflect your last OSRS logout or world hop.
+              </p>
+            </div>
+
+            <div id="high-alch-info" className="space-y-2">
+              <h3 className="text-lg font-semibold text-accent">How does the High alch option work?</h3>
+              <p>
+                Tick “High alch” to value commonly alched items at their High Level Alchemy price instead of their GE price.
+                The list covers items that usually alch for more than they sell for, like Magic longbows, bracelets and most
+                Sailing repair kits. It also covers equipment from shipwreck salvage, which is easier to alch at sea than to
+                carry back to the GE. Everything else keeps its GE price, so rows like logs, fish and potions don't change.
+              </p>
+              <p>
+                Each cast costs one nature rune at its live GE price. Fire runes are left out, since most players alch with a
+                fire staff or tome. Alched items pay no GE tax and don't count toward Market Depth. The option needs
+                {` ${highAlchemyLevel} `}Magic, and with the RSN level filter on it turns off for players below that.
+                Profit/hr doesn't count the time spent alching, and the Magic XP from alching isn't added to XP/hr.
               </p>
             </div>
 

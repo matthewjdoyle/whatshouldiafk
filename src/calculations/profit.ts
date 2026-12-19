@@ -1,5 +1,6 @@
 import type { SkillName } from '../player/profile.ts';
 import { getMarketDepth, type MarketDepth, type Volumes } from './marketDepth.ts';
+import { getAlchItem, natureRune } from './alching.ts';
 
 export interface ItemRate {
   id: number;
@@ -26,6 +27,8 @@ export interface Method {
   outputs: ItemRate[];
   requirements: string[];
   additionalSkillRequirements?: Partial<Record<SkillName, number>>;
+  /** The methods.json row a gear setup was resolved from. Absent when it is that row. */
+  baseId?: string;
 }
 
 export interface ItemPrice {
@@ -48,6 +51,20 @@ export function geTax(price: number, exempt: boolean = false): number {
   return Math.min(Math.floor(price * 0.02), 5_000_000);
 }
 
+export interface PricedItem {
+  id: number;
+  name: string;
+  isInput: boolean;
+  amountPerHour: number;
+  price: number | null;
+  tax: number;
+  limit?: number;
+  /** Marks an output valued at its high alch price, or the nature runes those casts use. */
+  alch?: boolean;
+  /** For an alched output, the GE sell price after tax it would otherwise fetch. */
+  geNetPrice?: number | null;
+}
+
 export interface MethodResult {
   method: Method;
   profitPerHour: number | null;
@@ -55,14 +72,14 @@ export interface MethodResult {
   costPerHour: number | null;
   inputVolumeSustain: number | null;
   marketDepth: MarketDepth | null;
-  itemPrices: { id: number; name: string; isInput: boolean; amountPerHour: number; price: number | null; tax: number; limit?: number }[];
+  itemPrices: PricedItem[];
 }
 
 export function isUsableQuote(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
 
-export function isMissingPrice(item: MethodResult['itemPrices'][number]): boolean {
+export function isMissingPrice(item: PricedItem): boolean {
   return item.amountPerHour !== 0 && item.price === null;
 }
 
@@ -84,41 +101,67 @@ function getItemPrice(id: number, quote: ItemPrice | undefined, isInput: boolean
   return isUsableQuote(fallback) ? fallback : null;
 }
 
+export interface CalculateOptions {
+  /** Value the outputs listed in `alchItems` at their high alch price, less a nature rune each. */
+  highAlch?: boolean;
+}
+
 export function calculateMethod(
   method: Method,
   prices: Record<string, ItemPrice>,
   mapping: Record<string, ItemMapping>,
   volumes: Volumes | null = null,
+  options: CalculateOptions = {},
 ): MethodResult {
   let cost = 0;
   let revenue = 0;
   let minSustain: number | null = null;
-  const itemPrices: MethodResult['itemPrices'] = [];
+  const inputPrices: PricedItem[] = [];
+  const outputPrices: PricedItem[] = [];
 
-  for (const input of method.inputs) {
-    const buyPrice = getItemPrice(input.id, prices[input.id], true);
-    if (buyPrice !== null) cost += buyPrice * input.amountPerHour;
+  function addInput(item: ItemRate, alch: boolean) {
+    const buyPrice = getItemPrice(item.id, prices[item.id], true);
+    if (buyPrice !== null) cost += buyPrice * item.amountPerHour;
 
-    const mapData = mapping[input.id.toString()];
-    itemPrices.push({ id: input.id, name: input.name, isInput: true, amountPerHour: input.amountPerHour, price: buyPrice, tax: 0, limit: mapData?.limit });
+    const mapData = mapping[item.id.toString()];
+    inputPrices.push({ id: item.id, name: item.name, isInput: true, amountPerHour: item.amountPerHour, price: buyPrice, tax: 0, limit: mapData?.limit, ...(alch ? { alch } : {}) });
 
     if (mapData && mapData.limit) {
-      const sustain = mapData.limit / input.amountPerHour;
+      const sustain = mapData.limit / item.amountPerHour;
       if (minSustain === null || sustain < minSustain) {
         minSustain = sustain;
       }
     }
   }
 
+  for (const input of method.inputs) addInput(input, false);
+
+  let alchCasts = 0;
   for (const output of method.outputs) {
     const sellPrice = getItemPrice(output.id, prices[output.id], false);
     const tax = sellPrice === null ? 0 : geTax(sellPrice, output.id === 995 || output.id === 13204);
     const mapData = mapping[output.id.toString()];
+    const alchItem = options.highAlch ? getAlchItem(output.id, method) : undefined;
+
+    if (alchItem) {
+      alchCasts += output.amountPerHour;
+      revenue += alchItem.highAlch * output.amountPerHour;
+      outputPrices.push({
+        id: output.id, name: output.name, isInput: false, amountPerHour: output.amountPerHour,
+        price: alchItem.highAlch, tax: 0, limit: mapData?.limit, alch: true,
+        geNetPrice: sellPrice === null ? null : sellPrice - tax,
+      });
+      continue;
+    }
 
     if (sellPrice !== null) revenue += (sellPrice - tax) * output.amountPerHour;
-    itemPrices.push({ id: output.id, name: output.name, isInput: false, amountPerHour: output.amountPerHour, price: sellPrice, tax: tax, limit: mapData?.limit });
+    outputPrices.push({ id: output.id, name: output.name, isInput: false, amountPerHour: output.amountPerHour, price: sellPrice, tax: tax, limit: mapData?.limit });
   }
 
+  // One nature rune per cast, listed after the method's own inputs.
+  if (alchCasts > 0) addInput({ ...natureRune, amountPerHour: alchCasts }, true);
+
+  const itemPrices = [...inputPrices, ...outputPrices];
   const costPerHour = itemPrices.some(item => item.isInput && isMissingPrice(item)) ? null : cost;
   const revenuePerHour = itemPrices.some(item => !item.isInput && isMissingPrice(item)) ? null : revenue;
   return {

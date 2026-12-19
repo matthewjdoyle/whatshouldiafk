@@ -128,13 +128,14 @@ export default function MethodPopout({ result, index, count, onNext, left, top, 
           <summary className="cursor-pointer rounded font-medium text-accent focus-visible:outline-2 focus-visible:outline-accent">Economics & GE limits</summary>
           <ul className="mt-1 divide-y divide-border-sub">
             {result.itemPrices.map(item => (
-              <li key={`${item.isInput}-${item.id}`} className="py-1.5">
+              <li key={`${item.isInput}-${item.id}${item.alch ? '-alch' : ''}`} className="py-1.5">
                 <div className="flex justify-between gap-3">
                   <span className={item.isInput ? 'text-loss-dim' : 'text-profit-dim'}>{item.name}</span>
                   <span className="shrink-0 tabular-nums">{item.price === null ? 'Unavailable' : `${formatNumber(item.price)} GP`}</span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-sub">
                   {item.isInput ? 'Input' : 'Output'} · {formatNumber(item.amountPerHour)}/hr
+                  {item.alch ? (item.isInput ? ' · for alching' : ' · high alch') : ''}
                   {item.isInput && item.limit ? ` · GE limit ${formatNumber(item.limit)}/4h` : ''}
                 </p>
               </li>

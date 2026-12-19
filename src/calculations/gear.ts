@@ -57,6 +57,7 @@ function applyVariant(base: Method, variant: MethodVariant): Method {
   return {
     ...base,
     id: variant.id,
+    baseId: base.id,
     name: variant.name,
     level: variant.level ?? base.level,
     afk: variant.afk ?? base.afk,
@@ -103,6 +104,7 @@ function applyPotionGear(base: Method, potion: PotionGear, ownedGear: readonly G
   return {
     ...base,
     id: [base.id, ...used.map(gear => gear.id)].join('-'),
+    baseId: base.id,
     name: `${base.name} (${used.map(gear => gear.label).join(' + ')})`,
     afk: pouch ? { ...base.afk, typicalSeconds: pouch.typicalSeconds, interactionsPerHour: pouch.interactionsPerHour } : base.afk,
     xp: { perHour: scale(base.xp.perHour) },

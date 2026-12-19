@@ -13,11 +13,22 @@ function formatCount(count: number): string {
   return count >= 10 ? Math.round(count).toLocaleString() : count.toFixed(1).replace(/\.0$/, '');
 }
 
-const MarketDepthCell: React.FC<{ depth: MarketDepth | null; available: boolean }> = ({ depth, available }) => {
+interface Props {
+  depth: MarketDepth | null;
+  available: boolean;
+  /** Some outputs are alched, so they are left out of the depth. */
+  alched?: boolean;
+}
+
+const MarketDepthCell: React.FC<Props> = ({ depth, available, alched = false }) => {
   const { isOpen, triggerRef, open, scheduleClose, close, style } = useHoverPopout<HTMLButtonElement>(popoutWidth);
   const popoutId = useId();
 
-  if (!depth) return <span className="text-muted">{available ? '-' : 'Unavailable'}</span>;
+  if (!depth) {
+    // Volumes loaded, but alching left no output to sell on the GE.
+    if (alched && available) return <span className="text-muted" title="Every output is alched, so none is sold on the GE.">Alched</span>;
+    return <span className="text-muted">{available ? '-' : 'Unavailable'}</span>;
+  }
 
   const band = getDepthBand(depth.share);
   const shareText = formatDepthShare(depth.share);
@@ -66,6 +77,7 @@ const MarketDepthCell: React.FC<{ depth: MarketDepth | null; available: boolean 
                 );
               })}
             </div>
+            {alched && <p className="mt-2 pt-1 border-t border-border-main text-muted">Alched items are left out.</p>}
           </div>
         </div>,
         document.body,
