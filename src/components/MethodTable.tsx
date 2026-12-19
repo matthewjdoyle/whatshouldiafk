@@ -141,8 +141,8 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
-          <div className="w-72 p-3 bg-surface border border-main rounded shadow-xl">
-            <div className="mb-2 text-sm font-medium text-main border-b border-main pb-1 flex justify-between items-end">
+          <div className="w-72 p-3 bg-surface border border-border-main rounded shadow-xl">
+            <div className="mb-2 text-sm font-medium text-main border-b border-border-main pb-1 flex justify-between items-end">
               <span>
                 {result.method.id === 'gemstone-crab' && 'Gem table'}
                 {result.method.id === 'infernal-eels' && 'Eel table'}
@@ -220,7 +220,7 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
               const valueColor = perAction === null ? 'text-muted' : perAction < 0 ? 'text-loss' : 'text-profit';
 
               return (
-                <div className="mt-2 pt-2 border-t border-main text-xs text-muted text-center flex flex-col items-center">
+                <div className="mt-2 pt-2 border-t border-border-main text-xs text-muted text-center flex flex-col items-center">
                   <div>Estimated {volumeText}</div>
                   <div className="mt-1.5 font-medium text-main">
                     {isPlankMake ? 'Total profit / action: ' : 'Average value / roll: '}
@@ -364,9 +364,9 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
 
   return (
     <div className="relative isolate min-w-0 max-w-full">
-      <div ref={viewportRef} onScroll={handleScroll} className="method-table-scroll-viewport bg-surface rounded-lg border border-main overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent" role="region" aria-label="AFK methods table" tabIndex={0}>
+      <div ref={viewportRef} onScroll={handleScroll} className="method-table-scroll-viewport bg-surface rounded-lg border border-border-main overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent" role="region" aria-label="AFK methods table" tabIndex={0}>
         <table ref={tableRef} className="w-full text-left text-sm whitespace-nowrap [&_th]:px-3 [&_td]:px-3">
-          <thead className="bg-app text-muted border-b border-main">
+          <thead className="bg-app text-sub border-b border-border-main">
             <tr>
               <th scope="col" className="sticky left-0 z-10 w-14 min-w-14 bg-app shadow-[1px_0_0_var(--theme-border-main)]">
                 <span className="sr-only">Method icon</span>
@@ -403,7 +403,7 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-main">
+          <tbody className="divide-y divide-border-main">
             {sortedResults.length === 0 ? (
               <tr>
                 <td colSpan={visibleColumnsCount} className="p-8 text-center text-muted">
@@ -424,7 +424,7 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
                         <img
                           src={iconUrl}
                           alt=""
-                          className="w-8 h-8 shrink-0 object-contain"
+                          className="osrs-icon w-8 h-8 shrink-0 object-contain"
                         />
                       )}
                     </td>
@@ -435,12 +435,12 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
                       </div>
                     </td>
                     <td className="p-4">
-                      <div className="inline-flex w-max items-center gap-1.5 px-2 py-1 rounded text-xs font-medium bg-surface-hover text-sub border border-main">
+                      <div className="inline-flex w-max items-center gap-1.5 px-2 py-1 rounded text-xs font-medium bg-surface-hover text-sub border border-border-main">
                         <img 
                           src={`https://oldschool.runescape.wiki/images/${method.skill}_icon.png`} 
                           alt={method.skill} 
                           title={method.skill}
-                          className="w-4 h-4 object-contain shrink-0"
+                          className="osrs-icon w-4 h-4 object-contain shrink-0"
                         />
                         <span className="shrink-0">{method.level}</span>
                       </div>
@@ -494,7 +494,7 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
         aria-label="Scroll methods table horizontally (bottom)"
         tabIndex={0}
         onScroll={handleScroll}
-        className="method-table-scrollbar sticky bottom-0 z-20 mx-px h-5 overflow-x-auto overflow-y-hidden border-y border-main bg-surface shadow-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        className="method-table-scrollbar sticky bottom-0 z-20 mx-px h-5 overflow-x-auto overflow-y-hidden border-y border-border-main bg-surface shadow-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
       >
         <div className="h-px" style={{ width: scrollSize.content }} />
       </div>

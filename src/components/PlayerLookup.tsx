@@ -63,7 +63,7 @@ export default function PlayerLookup({ player }: { player: ReturnType<typeof use
         <input id="player-rsn" value={rsn} onChange={event => { setRsn(event.target.value); setDismissed(false); }}
           autoComplete="off" spellCheck={false} placeholder="RuneScape name"
           aria-describedby="player-lookup-status" aria-controls={open ? 'player-levels-popout' : undefined}
-          className="w-full min-w-0 rounded border border-main bg-input py-1.5 pl-3 pr-8 text-sm text-main outline-none hover:border-sub focus:border-accent focus:ring-1 focus:ring-accent" />
+          className="w-full min-w-0 rounded border border-border-main bg-input py-1.5 pl-3 pr-8 text-sm text-main placeholder:text-muted outline-none hover:border-muted focus:border-accent focus:ring-1 focus:ring-accent" />
         <button type="submit" aria-label="Load or reload RSN levels" title="Load or reload levels (Enter)" disabled={duplicate}
           className={`absolute top-0 right-0 flex h-full w-8 items-center justify-center rounded-r text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent cursor-pointer disabled:cursor-wait transition-opacity group-hover/player:opacity-100 group-focus-within/player:opacity-100 [@media(hover:none)]:opacity-100 ${pending ? 'opacity-100' : 'opacity-0'}`}>
           <RefreshCcw aria-hidden="true" className={`w-3.5 h-3.5 ${pending ? 'motion-safe:animate-spin' : ''}`} />
@@ -71,13 +71,13 @@ export default function PlayerLookup({ player }: { player: ReturnType<typeof use
       </form>
       <span id="player-lookup-status" role="status" className="sr-only">{status}</span>
       {open && <div className="absolute top-full left-0 w-[236px] max-w-[calc(100vw-2rem)] pt-2">
-        <section id="player-levels-popout" aria-label="Player levels" className="osrs-skills rounded-lg overflow-hidden border border-main">
+        <section id="player-levels-popout" aria-label="Player levels" className="osrs-skills rounded-lg overflow-hidden border border-border-main">
           {profile && <>
             <p className="truncate px-1 pb-1 text-center text-base" title={profile.displayName}>{profile.displayName}</p>
             <dl className="grid grid-cols-3 gap-px">
               {skillOrder.map(skill => {
                 const level = profile.levels[skill];
-                return <div key={skill} data-skill={skill} className="osrs-skill rounded border border-main" title={`${skill}: ${level ?? 'Unknown'}`}>
+                return <div key={skill} data-skill={skill} className="osrs-skill rounded border border-border-main" title={`${skill}: ${level ?? 'Unknown'}`}>
                   <dt className="sr-only">{skill}</dt>
                   <dd>
                     <img src={`${import.meta.env.BASE_URL}osrs/skills/${skill.toLowerCase()}.png`} alt="" className="osrs-skill-icon" />
@@ -89,7 +89,7 @@ export default function PlayerLookup({ player }: { player: ReturnType<typeof use
                 </div>;
               })}
             </dl>
-            <p className="osrs-total rounded border border-main">Total level: {total ?? 'Unknown'}</p>
+            <p className="osrs-total rounded border border-border-main">Total level: {total ?? 'Unknown'}</p>
             <p className="px-1 pt-1 text-center font-sans text-[10px] leading-snug text-sub">
               {player.saved ? 'Saved · ' : ''}<time dateTime={profile.snapshotAt}>{new Date(profile.snapshotAt).toLocaleString()}</time>
             </p>

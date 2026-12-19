@@ -179,7 +179,7 @@ export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Pr
             ))}
             <div
               style={{ left: '50%', width: 208 }}
-              className={`absolute -translate-x-1/2 rounded-md bg-surface p-2 text-center text-xs shadow-lg ${(previewTop ?? 0) > height - previewHeight / 2 - 80 ? 'bottom-full mb-1' : 'top-full mt-1'}`}
+              className={`absolute -translate-x-1/2 rounded-md border border-border-main bg-surface p-2 text-center text-xs shadow-lg ${(previewTop ?? 0) > height - previewHeight / 2 - 80 ? 'bottom-full mb-1' : 'top-full mt-1'}`}
             >
               <p className="font-semibold text-main">{activeSpot.members.length === 1 ? activeSpot.members[0].result.method.name : `${activeSpot.members.length} methods at this point`}</p>
               <p className="mt-0.5 text-sub">{xAxis.format(activeSpot.members[0].x)} · {yAxis.format(activeSpot.members[0].y)}</p>

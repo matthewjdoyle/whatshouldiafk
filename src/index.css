@@ -31,7 +31,12 @@
   height: 27px;
   object-fit: contain;
   image-rendering: pixelated;
+  filter: var(--theme-icon-filter);
   transform: translateY(-50%);
+}
+
+.osrs-icon {
+  filter: var(--theme-icon-filter);
 }
 
 .osrs-skill-level, .osrs-skill-base {
@@ -85,52 +90,57 @@
 }
 
 :root {
-  /* Default dark mode - very dark with blue accent */
-  --theme-bg-app: #000000; /* true black */
-  --theme-bg-surface: #020617; /* slate-950 */
-  --theme-bg-surface-hover: #0f172a; /* slate-900 */
-  --theme-bg-input: #000000; /* true black */
+  color-scheme: dark;
+  /* Default dark mode - elevated cool slate for crisp text and OSRS icon clarity */
+  --theme-bg-app: #1b2330;
+  --theme-bg-surface: #242f40;
+  --theme-bg-surface-hover: #303e54;
+  --theme-bg-input: #151c27;
   
-  --theme-text-main: #f8fafc; /* slate-50 */
-  --theme-text-sub: #e2e8f0; /* slate-200 */
-  --theme-text-muted: #94a3b8; /* slate-400 */
+  --theme-text-main: #f1f5f9;
+  --theme-text-sub: #cbd5e1;
+  --theme-text-muted: #a2b3c8;
   
-  --theme-accent: #60a5fa; /* blue-400 */
-  --theme-accent-hover: #93c5fd; /* blue-300 */
+  --theme-accent: #7cc0ff;
+  --theme-accent-hover: #a8d5ff;
   
-  --theme-border-main: #1e293b; /* slate-800 */
-  --theme-border-sub: #0f172a; /* slate-900 */
+  --theme-border-main: #42526a;
+  --theme-border-sub: #344359;
 
-  --theme-profit: #4ade80; /* green-400 */
-  --theme-loss: #f87171; /* red-400 */
-  --theme-profit-dim: #86efac; /* green-300 */
-  --theme-loss-dim: #fca5a5; /* red-300 */
+  --theme-profit: #4ade80;
+  --theme-loss: #ff8585;
+  --theme-profit-dim: #86efac;
+  --theme-loss-dim: #fca5a5;
+  --theme-icon-filter: drop-shadow(0 0 1px rgb(241 245 249 / 0.38));
 }
 
 [data-theme="light"] {
-  /* Light mode - white with blue accent */
-  --theme-bg-app: #f8fafc; /* slate-50 */
-  --theme-bg-surface: #ffffff; /* white */
-  --theme-bg-surface-hover: #f1f5f9; /* slate-100 */
-  --theme-bg-input: #ffffff; /* white */
+  color-scheme: light;
+  /* Light mode - soft cool-slate surfaces for glare-free reading and icon contrast */
+  --theme-bg-app: #e5ebf2;
+  --theme-bg-surface: #f5f7fa;
+  --theme-bg-surface-hover: #dce4ee;
+  --theme-bg-input: #ffffff;
   
-  --theme-text-main: #0f172a; /* slate-900 */
-  --theme-text-sub: #334155; /* slate-700 */
-  --theme-text-muted: #64748b; /* slate-500 */
+  --theme-text-main: #0f172a;
+  --theme-text-sub: #2d3b4e;
+  --theme-text-muted: #475569;
   
-  --theme-accent: #1d4ed8; /* blue-700 */
-  --theme-accent-hover: #2563eb; /* blue-600 */
+  --theme-accent: #1d4ed8;
+  --theme-accent-hover: #1e40af;
   
-  --theme-border-main: #cbd5e1; /* slate-300 */
-  --theme-border-sub: #e2e8f0; /* slate-200 */
+  --theme-border-main: #aebccf;
+  --theme-border-sub: #ccd6e4;
 
-  --theme-profit: #16a34a; /* green-600 */
-  --theme-loss: #dc2626; /* red-600 */
-  --theme-profit-dim: #22c55e; /* green-500 */
-  --theme-loss-dim: #ef4444; /* red-500 */
+  --theme-profit: #15733c;
+  --theme-loss: #b91c1c;
+  --theme-profit-dim: #1b6d3f;
+  --theme-loss-dim: #a62626;
+  --theme-icon-filter: none;
 }
 
 [data-theme="rsmode"] {
+  color-scheme: dark;
   /* RS Mode - oldschool browns and yellow */
   --theme-bg-app: #2b251e; /* dark brown */
   --theme-bg-surface: #3e3529; /* lighter brown */
@@ -151,6 +161,7 @@
   --theme-loss: #f87171; /* red-400 */
   --theme-profit-dim: #86efac; /* green-300 */
   --theme-loss-dim: #fca5a5; /* red-300 */
+  --theme-icon-filter: none;
 }
 
 body {

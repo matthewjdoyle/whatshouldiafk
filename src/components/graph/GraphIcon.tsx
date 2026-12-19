@@ -24,7 +24,7 @@ export default function GraphIcon({ method, profitStatus, size }: {
           alt=""
           onError={() => setFailed(true)}
           style={size === undefined ? undefined : { width: Math.max(0, size - (profitStatus === undefined ? 0 : 4)), height: Math.max(0, size - (profitStatus === undefined ? 0 : 4)) }}
-          className="block size-6 object-contain object-center"
+          className="osrs-icon block size-6 object-contain object-center"
         />
       ) : (
         <span className="size-2 rounded-full bg-accent" />

@@ -94,7 +94,7 @@ function App() {
   return (
     <div className="min-h-screen bg-app text-main p-4 sm:p-8 w-full min-w-0">
       <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
-        <header className="flex flex-col md:flex-row justify-between items-center gap-4 pb-4 border-b border-sub">
+        <header className="flex flex-col md:flex-row justify-between items-center gap-4 pb-4 border-b border-border-main">
           <div>
             <h1 className="text-2xl font-bold text-accent">What should I AFK?</h1>
             <p className="text-muted text-sm mt-1">Compare OSRS AFK training methods using real-time GE profit margins.</p>
@@ -106,7 +106,7 @@ function App() {
                 aria-label="Theme"
                 value={theme}
                 onChange={(e) => setTheme(e.target.value as 'dark' | 'light' | 'rsmode')}
-                className="appearance-none bg-input border border-main hover:border-sub focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 pl-3 pr-8 text-sm outline-none text-main cursor-pointer transition-colors"
+                className="appearance-none bg-input border border-border-main hover:border-muted focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 pl-3 pr-8 text-sm outline-none text-main cursor-pointer transition-colors"
               >
                 <option value="dark">Dark Mode</option>
                 <option value="light">Light Mode</option>
@@ -122,7 +122,7 @@ function App() {
                 aria-label="Refresh GE prices"
                 onClick={refresh}
                 disabled={priceRequestPending}
-                className="p-2 bg-surface rounded hover:bg-surface-hover transition disabled:opacity-50 cursor-pointer text-main"
+                className="p-2 bg-surface border border-border-main rounded hover:bg-surface-hover transition disabled:opacity-50 cursor-pointer text-main"
               >
                 <RefreshCcw aria-hidden="true" className={`w-4 h-4 ${priceRequestPending ? 'animate-spin' : ''}`} />
               </button>
@@ -130,7 +130,7 @@ function App() {
           </div>
         </header>
 
-        <div role="tablist" aria-label="AFK guide" className="flex gap-5 sm:gap-6 border-b border-sub pb-2">
+        <div role="tablist" aria-label="AFK guide" className="flex gap-5 sm:gap-6 border-b border-border-main pb-2">
           {tabs.map(({ id, label }, index) => (
             <button
               key={id}
@@ -171,7 +171,7 @@ function App() {
                   aria-labelledby="skill-filter-label skill-filter-value"
                   aria-expanded={isSkillSelectorOpen}
                   onClick={() => setIsSkillSelectorOpen(!isSkillSelectorOpen)}
-                  className="bg-input border border-main hover:border-sub focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 px-3 text-sm outline-none text-main cursor-pointer sm:min-w-32 flex justify-between items-center transition-colors"
+                  className="bg-input border border-border-main hover:border-muted focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 px-3 text-sm outline-none text-main cursor-pointer sm:min-w-32 flex justify-between items-center transition-colors"
                 >
                   <span id="skill-filter-value">{selectedSkills.length === 0 ? 'All Skills' : `${selectedSkills.length} selected`}</span>
                   <ChevronDown className="w-4 h-4 text-muted ml-2" />
@@ -183,7 +183,7 @@ function App() {
                       className="fixed inset-0 z-10" 
                       onClick={() => setIsSkillSelectorOpen(false)} 
                     />
-                    <div className="absolute top-full mt-2 left-0 bg-surface border border-main rounded-lg shadow-xl p-2 z-20 w-40 max-h-96 overflow-y-auto">
+                    <div className="absolute top-full mt-2 left-0 bg-surface border border-border-main rounded-lg shadow-xl p-2 z-20 w-40 max-h-96 overflow-y-auto">
                       <div className="grid grid-cols-3 gap-1.5">
                         {allSkills.map(skill => {
                           const isSelected = selectedSkills.includes(skill) || selectedSkills.length === 0;
@@ -211,7 +211,7 @@ function App() {
                               <img 
                                 src={`https://oldschool.runescape.wiki/images/${skill}_icon.png`} 
                                 alt={skill} 
-                                className="w-5 h-5 object-contain"
+                                className="osrs-icon w-5 h-5 object-contain"
                               />
                             </button>
                           );
@@ -237,7 +237,7 @@ function App() {
                     id="min-afk"
                     value={minAfk} 
                     onChange={e => setMinAfk(Number(e.target.value))}
-                    className="appearance-none w-full truncate bg-input border border-main hover:border-sub focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 pl-3 pr-8 text-sm outline-none text-main cursor-pointer transition-colors"
+                    className="appearance-none w-full truncate bg-input border border-border-main hover:border-muted focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 pl-3 pr-8 text-sm outline-none text-main cursor-pointer transition-colors"
                   >
                     <option value={0}>Any</option>
                     <option value={30}>≥ 30s (Semi-AFK)</option>
@@ -255,7 +255,7 @@ function App() {
                     id="min-xp"
                     value={minXp} 
                     onChange={e => setMinXp(Number(e.target.value))}
-                    className="appearance-none w-full bg-input border border-main hover:border-sub focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 pl-3 pr-8 text-sm outline-none text-main cursor-pointer transition-colors"
+                    className="appearance-none w-full bg-input border border-border-main hover:border-muted focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 pl-3 pr-8 text-sm outline-none text-main cursor-pointer transition-colors"
                   >
                     <option value={0}>0</option>
                     <option value={20000}>20,000</option>
@@ -272,7 +272,7 @@ function App() {
                   type="checkbox" 
                   checked={profitableOnly}
                   onChange={e => setProfitableOnly(e.target.checked)}
-                  className="rounded bg-input border-main text-accent focus:ring-accent cursor-pointer"
+                  className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
                 />
                 <span>Profitable only</span>
               </label>
@@ -281,12 +281,12 @@ function App() {
                 title={player.profile ? `Filter by ${player.profile.displayName}'s skill levels. Quests and other unlocks are not checked.` : 'Load an RSN in the header to filter by skill levels.'}>
                 <input id="player-skill-filter" type="checkbox" checked={player.enabled} disabled={!player.profile}
                   onChange={event => player.setEnabled(event.target.checked)}
-                  className="rounded bg-input border-main text-accent focus:ring-accent cursor-pointer" />
+                  className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer" />
                 <span>RSN level filter</span>
               </label>
               </div>
 
-              {activeTab === 'methods' && <div className="col-span-2 flex flex-col sm:border-l border-main sm:pl-6 sm:ml-auto">
+              {activeTab === 'methods' && <div className="col-span-2 flex flex-col sm:border-l border-border-main sm:pl-6 sm:ml-auto">
                 <label className="text-xs text-muted mb-1">Columns</label>
                 <div className="flex flex-wrap gap-4">
                   <label className="flex items-center space-x-1.5 text-sm cursor-pointer text-main">
@@ -294,7 +294,7 @@ function App() {
                       type="checkbox" 
                       checked={showAfkColumn}
                       onChange={e => setShowAfkColumn(e.target.checked)}
-                      className="rounded bg-input border-main text-accent focus:ring-accent cursor-pointer"
+                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
                     />
                     <span>AFK Time</span>
                   </label>
@@ -303,7 +303,7 @@ function App() {
                       type="checkbox" 
                       checked={showGpXpColumn}
                       onChange={e => setShowGpXpColumn(e.target.checked)}
-                      className="rounded bg-input border-main text-accent focus:ring-accent cursor-pointer"
+                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
                     />
                     <span>GP/XP</span>
                   </label>
@@ -312,7 +312,7 @@ function App() {
                       type="checkbox" 
                       checked={showEconomicsColumn}
                       onChange={e => setShowEconomicsColumn(e.target.checked)}
-                      className="rounded bg-input border-main text-accent focus:ring-accent cursor-pointer"
+                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
                     />
                     <span>Economics</span>
                   </label>
@@ -321,7 +321,7 @@ function App() {
                       type="checkbox" 
                       checked={showGeLimitColumn}
                       onChange={e => setShowGeLimitColumn(e.target.checked)}
-                      className="rounded bg-input border-main text-accent focus:ring-accent cursor-pointer"
+                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
                     />
                     <span>GE Limit</span>
                   </label>
@@ -356,7 +356,7 @@ function App() {
           )}
         </div>
 
-        <div id="info-panel" role="tabpanel" aria-labelledby="info-tab" hidden={activeTab !== 'info'} className="bg-surface p-8 rounded-lg text-sub space-y-6">
+        <div id="info-panel" role="tabpanel" aria-labelledby="info-tab" hidden={activeTab !== 'info'} className="bg-surface border border-border-main p-8 rounded-lg text-sub space-y-6">
             <h2 className="text-2xl font-bold text-main mb-4">How does what should I AFK know what I should AFK?</h2>
 
             <div id="player-levels-info" className="space-y-2">
@@ -491,7 +491,7 @@ function App() {
                 We deduct the live GE cost of inputs, as well as the exact coin fee required to cast the spell on each specific log type, to give you a highly accurate, dynamic profit estimation.
               </p>
             </div>
-            <div className="space-y-2 pt-4 border-t border-main">
+            <div className="space-y-2 pt-4 border-t border-border-main">
               <h3 className="text-lg font-semibold text-accent">About</h3>
               <p>
                 Created by Matthew Doyle. Check out my website at <a href="https://www.matthewd0yle.com" target="_blank" rel="noreferrer" className="text-accent hover:underline font-medium">www.matthewd0yle.com</a>
