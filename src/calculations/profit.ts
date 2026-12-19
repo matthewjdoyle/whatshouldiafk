@@ -1,4 +1,5 @@
 import type { SkillName } from '../player/profile.ts';
+import { getMarketDepth, type MarketDepth, type Volumes } from './marketDepth.ts';
 
 export interface ItemRate {
   id: number;
@@ -53,6 +54,7 @@ export interface MethodResult {
   revenuePerHour: number | null;
   costPerHour: number | null;
   inputVolumeSustain: number | null;
+  marketDepth: MarketDepth | null;
   itemPrices: { id: number; name: string; isInput: boolean; amountPerHour: number; price: number | null; tax: number; limit?: number }[];
 }
 
@@ -85,7 +87,8 @@ function getItemPrice(id: number, quote: ItemPrice | undefined, isInput: boolean
 export function calculateMethod(
   method: Method,
   prices: Record<string, ItemPrice>,
-  mapping: Record<string, ItemMapping>
+  mapping: Record<string, ItemMapping>,
+  volumes: Volumes | null = null,
 ): MethodResult {
   let cost = 0;
   let revenue = 0;
@@ -124,6 +127,7 @@ export function calculateMethod(
     revenuePerHour,
     costPerHour,
     inputVolumeSustain: minSustain,
+    marketDepth: getMarketDepth(itemPrices, volumes, mapping),
     itemPrices,
   };
 }

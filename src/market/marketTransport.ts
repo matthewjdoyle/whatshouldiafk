@@ -1,4 +1,5 @@
 import { isUsableQuote } from '../calculations/profit.ts';
+import type { Volumes } from '../calculations/marketDepth.ts';
 import type { Mapping, Prices } from './marketData.ts';
 
 const baseUrl = 'https://prices.runescape.wiki/api/v1/osrs';
@@ -42,6 +43,24 @@ function readMapping(value: unknown): Mapping {
   }
   if (Object.keys(mapping).length === 0) throw new Error('GE response has no usable item mapping');
   return mapping;
+}
+
+function isVolume(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function readVolumes(value: unknown): Volumes {
+  if (!isRecord(value) || !isRecord(value.data)) throw new Error('GE response is missing volume data');
+  const volumes: Volumes = {};
+  for (const [id, item] of Object.entries(value.data)) {
+    if (!/^[1-9]\d*$/.test(id) || !isRecord(item)) continue;
+    const high = isVolume(item.highPriceVolume) ? item.highPriceVolume : null;
+    const low = isVolume(item.lowPriceVolume) ? item.lowPriceVolume : null;
+    if (high === null && low === null) continue;
+    volumes[id] = (high ?? 0) + (low ?? 0);
+  }
+  if (Object.keys(volumes).length === 0) throw new Error('GE response has no usable volumes');
+  return volumes;
 }
 
 async function withDeadline<T>(signal: AbortSignal, request: (signal: AbortSignal) => Promise<T>): Promise<T> {
@@ -89,5 +108,6 @@ export function createMarketTransport(
   return {
     loadPrices: (signal: AbortSignal) => load('fetch_prices', 'latest', readPrices, signal),
     loadMapping: (signal: AbortSignal) => load('fetch_mapping', 'mapping', readMapping, signal),
+    loadVolumes: (signal: AbortSignal) => load('fetch_volumes', '24h', readVolumes, signal),
   };
 }

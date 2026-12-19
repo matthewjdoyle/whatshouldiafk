@@ -1,42 +1,15 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useRef, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import type { MethodResult } from '../calculations/profit';
 import { formatGp, getGpPerXp } from '../calculations/profit';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { formatAfk, getMethodIconUrl } from './methodPresentation';
+import { useHoverPopout } from './useHoverPopout';
+import MarketDepthCell, { MarketDepthHeader } from './MarketDepthCell';
 
 const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [coords, setCoords] = useState({ top: 0, left: 0, right: 0, bottom: 0 });
-  const timeoutRef = useRef<number | null>(null);
-  const triggerRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseEnter = () => {
-    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    if (triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setCoords({
-        top: rect.top,
-        left: rect.left,
-        right: rect.right,
-        bottom: rect.bottom,
-      });
-    }
-    setIsOpen(true);
-  };
-
-  const handleMouseLeave = () => {
-    timeoutRef.current = window.setTimeout(() => {
-      setIsOpen(false);
-    }, 150);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-    };
-  }, []);
+  const { isOpen, triggerRef, open, scheduleClose, style } = useHoverPopout<HTMLDivElement>(288);
 
   const isSpecialEconomics = ['gemstone-crab', 'infernal-eels', 'motherlode-mine-upper', 'mercenary-shipwrecks', 'merchant-shipwrecks', 'fremennik-shipwrecks'].includes(result.method.id) || result.method.id.includes('plank-make');
 
@@ -92,24 +65,12 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
     );
   }
 
-  const popoutWidth = 288;
-  const isOverflowingRight = typeof window !== 'undefined' ? coords.left + popoutWidth > window.innerWidth - 20 : false;
-  
-  const popoutStyle: React.CSSProperties = {
-    position: 'fixed',
-    top: coords.bottom,
-    ...(isOverflowingRight 
-        ? { right: (typeof window !== 'undefined' ? window.innerWidth : 0) - coords.right }
-        : { left: coords.left }),
-    zIndex: 9999,
-  };
-
   return (
     <div 
       className="flex items-center w-40 relative" 
       ref={triggerRef}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={open}
+      onMouseLeave={scheduleClose}
     >
       <button
         type="button"
@@ -134,12 +95,12 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
         {result.method.id.includes('plank-make') && 'Cost Breakdown'}
       </button>
       
-      {isOpen && typeof document !== 'undefined' && createPortal(
+      {isOpen && createPortal(
         <div 
-          style={popoutStyle}
+          style={style}
           className="pt-2"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
+          onMouseEnter={open}
+          onMouseLeave={scheduleClose}
         >
           <div className="w-72 p-3 bg-surface border border-border-main rounded shadow-xl">
             <div className="mb-2 text-sm font-medium text-main border-b border-border-main pb-1 flex justify-between items-end">
@@ -246,10 +207,13 @@ interface Props {
   showEconomicsColumn?: boolean;
   showGeLimitColumn?: boolean;
   showGpXpColumn?: boolean;
+  showDepthColumn?: boolean;
+  /** Whether daily GE volumes have loaded, so a missing market depth means no tradeable output. */
+  depthAvailable?: boolean;
 }
 
-const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkColumn = true, showEconomicsColumn = true, showGeLimitColumn = true, showGpXpColumn = true }) => {
-  const [sortField, setSortField] = useLocalStorage<'profit' | 'xp' | 'afk' | 'sustain' | 'gpxp' | 'method' | 'skill'>('afk-sortField', 'profit');
+const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkColumn = true, showEconomicsColumn = true, showGeLimitColumn = true, showGpXpColumn = true, showDepthColumn = true, depthAvailable = true }) => {
+  const [sortField, setSortField] = useLocalStorage<'profit' | 'xp' | 'afk' | 'sustain' | 'gpxp' | 'depth' | 'method' | 'skill'>('afk-sortField', 'profit');
   const [sortDesc, setSortDesc] = useLocalStorage<boolean>('afk-sortDesc', true);
   const viewportRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
@@ -345,6 +309,10 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
         aVal = a.method.afk.typicalSeconds;
         bVal = b.method.afk.typicalSeconds;
         break;
+      case 'depth':
+        aVal = a.marketDepth?.share ?? null;
+        bVal = b.marketDepth?.share ?? null;
+        break;
       case 'sustain':
         aVal = a.inputVolumeSustain ?? 99999;
         bVal = b.inputVolumeSustain ?? 99999;
@@ -360,7 +328,7 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
     return sortDesc ? <ArrowUp className="w-3 h-3 inline ml-1" /> : <ArrowDown className="w-3 h-3 inline ml-1" />;
   };
 
-  const visibleColumnsCount = 5 + (showAfkColumn ? 1 : 0) + (showEconomicsColumn ? 1 : 0) + (showGeLimitColumn ? 1 : 0) + (showGpXpColumn ? 1 : 0);
+  const visibleColumnsCount = 5 + [showAfkColumn, showEconomicsColumn, showGeLimitColumn, showGpXpColumn, showDepthColumn].filter(Boolean).length;
 
   return (
     <div className="relative isolate min-w-0 max-w-full">
@@ -395,6 +363,11 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
               )}
               {showEconomicsColumn && (
                 <th className="p-4 font-medium">Economics</th>
+              )}
+              {showDepthColumn && (
+                <MarketDepthHeader onSort={() => handleSort('depth')}>
+                  Market Depth {renderSortIcon('depth')}
+                </MarketDepthHeader>
               )}
               {showGeLimitColumn && (
                 <th className="p-4 font-medium">
@@ -465,6 +438,11 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
                     {showEconomicsColumn && (
                       <td className="p-4 text-xs relative">
                         <EconomicsCell result={result} />
+                      </td>
+                    )}
+                    {showDepthColumn && (
+                      <td className="p-4">
+                        <MarketDepthCell depth={result.marketDepth} available={depthAvailable} />
                       </td>
                     )}
                     {showGeLimitColumn && (

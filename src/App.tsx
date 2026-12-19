@@ -21,7 +21,7 @@ const methods = methodsData as Method[];
 const allSkills = Array.from(new Set(methods.map(m => m.skill))).sort();
 
 function App() {
-  const { prices, mapping, refresh } = useMarketData();
+  const { prices, mapping, volumes, refresh } = useMarketData();
   const player = usePlayerData();
   
   // Theme
@@ -39,6 +39,7 @@ function App() {
   const [showEconomicsColumn, setShowEconomicsColumn] = useLocalStorage<boolean>('afk-showEconomicsColumn', true);
   const [showGeLimitColumn, setShowGeLimitColumn] = useLocalStorage<boolean>('afk-showGeLimitColumn', false);
   const [showGpXpColumn, setShowGpXpColumn] = useLocalStorage<boolean>('afk-showGpXpColumn', false);
+  const [showDepthColumn, setShowDepthColumn] = useLocalStorage<boolean>('afk-showDepthColumn', true);
 
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number]['id']>('methods');
 
@@ -48,13 +49,14 @@ function App() {
 
   const latestPrices = 'data' in prices ? prices.data : {};
   const itemMapping = mapping.status === 'ready' ? mapping.data : {};
+  const dailyVolumes = volumes.status === 'ready' ? volumes.data : null;
   const candidates = methods.filter(method => {
     if (player.enabled && player.profile && !meetsSkillRequirements(method, player.profile.levels)) return false;
     if (method.afk.typicalSeconds < minAfk) return false;
     if (method.xp.perHour < minXp) return false;
     if (selectedSkills.length > 0 && !selectedSkills.includes(method.skill)) return false;
     return true;
-  }).map(method => calculateMethod(method, latestPrices, itemMapping));
+  }).map(method => calculateMethod(method, latestPrices, itemMapping, dailyVolumes));
   const filteredResults = profitableOnly ? candidates.filter(hasConfirmedProfit) : candidates;
 
   let emptyResultsMessage = 'No methods match your filters.';
@@ -319,6 +321,15 @@ function App() {
                   <label className="flex items-center space-x-1.5 text-sm cursor-pointer text-main">
                     <input 
                       type="checkbox" 
+                      checked={showDepthColumn}
+                      onChange={e => setShowDepthColumn(e.target.checked)}
+                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
+                    />
+                    <span>Market Depth</span>
+                  </label>
+                  <label className="flex items-center space-x-1.5 text-sm cursor-pointer text-main">
+                    <input 
+                      type="checkbox" 
                       checked={showGeLimitColumn}
                       onChange={e => setShowGeLimitColumn(e.target.checked)}
                       className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
@@ -338,6 +349,11 @@ function App() {
                   {mapping.status === 'loading' ? 'Loading GE buy limits…' : 'GE buy limits unavailable.'}
                 </p>
               )}
+              {showDepthColumn && volumes.status !== 'ready' && (
+                <p role="status" className="mb-2 text-sm text-muted">
+                  {volumes.status === 'loading' ? 'Loading GE trade volumes…' : 'GE trade volumes unavailable.'}
+                </p>
+              )}
               <MethodTable
                 results={filteredResults}
                 emptyResultsMessage={emptyResultsMessage}
@@ -345,6 +361,8 @@ function App() {
                 showEconomicsColumn={showEconomicsColumn}
                 showGeLimitColumn={showGeLimitColumn}
                 showGpXpColumn={showGpXpColumn}
+                showDepthColumn={showDepthColumn}
+                depthAvailable={dailyVolumes !== null}
               />
             </>
           )}
@@ -385,6 +403,29 @@ function App() {
               </p>
             </div>
             
+            <div id="market-depth-info" className="space-y-2">
+              <h3 className="text-lg font-semibold text-accent">How is Market Depth calculated?</h3>
+              <p>
+                Market Depth compares what a method makes in an hour with how much of that item trades on the Grand Exchange in a day.
+                For each output, the amount made per hour is divided by the number traded in the last 24 hours, using OSRS Wiki trade
+                volumes (instant buys plus instant sells). Hover over a figure to see the numbers for each item.
+              </p>
+              <p>
+                When a method has several outputs, the column shows the highest figure among outputs worth at least 10% of its hourly
+                output value. That stops a rare, cheap drop from setting it. Coins, platinum tokens and untradeable items are left out,
+                and an item nobody traded in the last 24 hours shows "No trades".
+              </p>
+              <p>
+                Below 1%, the market takes your output easily. Between 1% and 10% (amber), a long session adds a noticeable share of
+                the day's supply. At 10% or more (red), a few hours of output can push the price down, and the listed profit may not
+                hold by the time you sell.
+              </p>
+              <p>
+                Volumes include every GE trade of the item, whether it came from this method, another method or a PvM drop.
+                A low figure tells you the market is deep. It doesn't tell you how many players run the method.
+              </p>
+            </div>
+
             <div className="space-y-2">
               <h3 className="text-lg font-semibold text-accent">Where do the AFK Time and XP/hr numbers come from?</h3>
               <p>

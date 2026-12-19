@@ -14,6 +14,7 @@ The table displays information like:
 - Action intensity (interactions per hour)
 - Live item prices (incorporating accurate profile/loss margins)
 - GE buy limit sustainability for input materials
+- Market depth: how much of an output's daily GE volume one hour of the method produces
 - Item price breakdowns
 - Averages estimated from live drop table data
 

@@ -87,6 +87,7 @@
   --color-loss: var(--theme-loss);
   --color-profit-dim: var(--theme-profit-dim);
   --color-loss-dim: var(--theme-loss-dim);
+  --color-caution: var(--theme-caution);
 }
 
 :root {
@@ -111,6 +112,7 @@
   --theme-loss: #ff8585;
   --theme-profit-dim: #86efac;
   --theme-loss-dim: #fca5a5;
+  --theme-caution: #fbbf24;
   --theme-icon-filter: drop-shadow(0 0 1px rgb(241 245 249 / 0.38));
 }
 
@@ -136,6 +138,7 @@
   --theme-loss: #b91c1c;
   --theme-profit-dim: #1b6d3f;
   --theme-loss-dim: #a62626;
+  --theme-caution: #9a4a06;
   --theme-icon-filter: none;
 }
 
@@ -161,6 +164,7 @@
   --theme-loss: #f87171; /* red-400 */
   --theme-profit-dim: #86efac; /* green-300 */
   --theme-loss-dim: #fca5a5; /* red-300 */
+  --theme-caution: #fb923c; /* orange-400 */
   --theme-icon-filter: none;
 }
 

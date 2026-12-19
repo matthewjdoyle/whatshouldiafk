@@ -12,6 +12,9 @@ const quote = { high: 1000, low: 1000 };
 const allPrices = Object.fromEntries(methods.flatMap(method =>
   [...method.inputs, ...method.outputs].map(item => [item.id, quote]),
 ));
+// Every output trades 1m a day, except cannonballs: one hour of the standard method is 1% of their volume.
+const volumes = Object.fromEntries(Object.keys(allPrices).map(id => [id, { highPriceVolume: 500_000, lowPriceVolume: 500_000 }]));
+volumes[2] = { highPriceVolume: 116_000, lowPriceVolume: 100_000 };
 const partialPrices = { ...allPrices };
 delete partialPrices[2353];
 const playerLevels = Object.fromEntries(skillNames.map(skill => [skill, 99]));
@@ -52,6 +55,7 @@ try {
   const firstPricesGate = new Promise(resolve => { releaseFirstPrices = resolve; });
   let priceRequests = 0;
   let mappingRequests = 0;
+  let volumeRequests = 0;
   const playerRequests = [];
 
   // Serve the production build and GE fixtures through request interception.
@@ -69,6 +73,10 @@ try {
       if (url.pathname === '/api/v1/osrs/mapping') {
         if (++mappingRequests <= 2) return respondJson(request, {}, 503);
         return respondJson(request, [{ id: 2353, name: 'Steel bar', limit: 10000 }]);
+      }
+      if (url.pathname === '/api/v1/osrs/24h') {
+        volumeRequests += 1;
+        return respondJson(request, { data: volumes });
       }
       if (url.pathname === '/api/v1/osrs/latest') {
         switch (++priceRequests) {
@@ -239,13 +247,13 @@ try {
   await waitForTableLayout();
   await page.$eval(tableViewport, node => { node.scrollLeft = node.scrollWidth; });
   await waitForTableSync();
-  for (const label of ['Economics', 'GE Limit', 'GP/XP', 'AFK Time']) {
+  for (const label of ['Economics', 'GE Limit', 'GP/XP', 'AFK Time', 'Market Depth']) {
     await page.click(`::-p-aria(${label})`);
     await waitForTableLayout();
     await waitForTableSync();
   }
   assert.equal(await page.$eval(bottomScrollbar, node => node.hidden), true, 'Scrollbar hides when columns fit');
-  for (const label of ['Economics', 'GE Limit', 'GP/XP', 'AFK Time']) await page.click(`::-p-aria(${label})`);
+  for (const label of ['Economics', 'GE Limit', 'GP/XP', 'AFK Time', 'Market Depth']) await page.click(`::-p-aria(${label})`);
   await waitForTableLayout();
   assert.equal(await page.$eval(bottomScrollbar, node => node.hidden), false, 'Rails return with overflowing columns');
   await page.$eval(tableViewport, node => { node.scrollLeft = node.scrollWidth; });
@@ -425,6 +433,8 @@ try {
   releaseFirstPrices();
   await waitForText('#market-status', 'Prices updated');
   const lastUpdated = (await status()).replace('Prices updated ', '');
+  // Switching the axis back remounts the plot, which renders its dots once measured.
+  await page.waitForSelector(cannonballMarker);
   await page.click(cannonballMarker);
   await waitForText(popout, 'Unavailable');
   await page.click(`${popout} summary`);
@@ -489,6 +499,26 @@ try {
   assert.match(recoveredRow['GE Limit'], /10,000\/4h/);
   assert.equal(priceRequests, 3);
   assert.equal(mappingRequests, 3);
+  assert.equal(recoveredRow['Market Depth'], '1.0%');
+  assert.equal(volumeRequests, 1, 'Volumes load once and are not refetched after success');
+
+  // The market depth breakdown opens on hover and on focus, and Escape closes it.
+  const depthButton = 'button[aria-label="Market depth 1.0%, moderate"]';
+  await page.hover(depthButton);
+  await page.waitForSelector('[role="tooltip"]', { visible: true });
+  assert.match(await page.$eval('[role="tooltip"]', node => node.innerText), /Steel cannonball\s+2\.2k\s+216k\s+1\.0%/);
+  await page.mouse.move(0, 0);
+  await page.waitForSelector('[role="tooltip"]', { hidden: true });
+  await page.focus(depthButton);
+  await page.waitForSelector('[role="tooltip"]', { visible: true });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[role="tooltip"]', { hidden: true });
+  // The column heading explains the metric on hover.
+  await page.hover('thead ::-p-aria(Market Depth)');
+  await page.waitForSelector('[role="tooltip"]', { visible: true });
+  assert.match(await page.$eval('[role="tooltip"]', node => node.innerText), /share of the item's GE trades in the last 24 hours/);
+  await page.mouse.move(0, 0);
+  await page.waitForSelector('[role="tooltip"]', { hidden: true });
 
   await page.click('::-p-aria(Average Gem Loot)');
   await page.waitForSelector('#info-panel', { visible: true });

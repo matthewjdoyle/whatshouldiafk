@@ -1,3 +1,4 @@
+import type { Volumes } from '../calculations/marketDepth.ts';
 import type { ItemMapping, ItemPrice } from '../calculations/profit.ts';
 
 export type Prices = Record<string, ItemPrice>;
@@ -7,19 +8,25 @@ type PricesState =
   | { status: 'loading' | 'unavailable' }
   | { status: 'ready' | 'refreshing' | 'stale'; data: Prices; updatedAt: Date };
 
-type MappingState =
+type ResourceState<T> =
   | { status: 'loading' | 'unavailable' }
-  | { status: 'ready'; data: Mapping };
+  | { status: 'ready'; data: T };
 
 interface MarketSnapshot {
   prices: PricesState;
-  mapping: MappingState;
+  mapping: ResourceState<Mapping>;
+  volumes: ResourceState<Volumes>;
 }
 
 interface MarketTransport {
   loadPrices: (signal: AbortSignal) => Promise<Prices>;
   loadMapping: (signal: AbortSignal) => Promise<Mapping>;
+  loadVolumes: (signal: AbortSignal) => Promise<Volumes>;
 }
+
+// Mapping and daily volumes load once per session and retry only after a failure.
+type ResourceKey = 'mapping' | 'volumes';
+const resourceLabels: Record<ResourceKey, string> = { mapping: 'item mapping', volumes: 'daily volumes' };
 
 const refreshIntervalMs = 5 * 60 * 1000;
 
@@ -27,6 +34,7 @@ export function createMarketData(transport: MarketTransport) {
   let snapshot: MarketSnapshot = {
     prices: { status: 'loading' },
     mapping: { status: 'loading' },
+    volumes: { status: 'loading' },
   };
   let activeSession: AbortController | undefined;
   const listeners = new Set<() => void>();
@@ -49,15 +57,15 @@ export function createMarketData(transport: MarketTransport) {
     }
   }
 
-  async function refreshMapping(signal: AbortSignal) {
-    publish({ mapping: { status: 'loading' } });
+  async function loadResource(key: ResourceKey, signal: AbortSignal) {
+    publish({ [key]: { status: 'loading' } });
     try {
-      const data = await transport.loadMapping(signal);
-      if (!signal.aborted) publish({ mapping: { status: 'ready', data } });
+      const data = await (key === 'mapping' ? transport.loadMapping(signal) : transport.loadVolumes(signal));
+      if (!signal.aborted) publish({ [key]: { status: 'ready', data } });
     } catch (error) {
       if (signal.aborted) return;
-      console.error('Failed to fetch GE item mapping:', error);
-      publish({ mapping: { status: 'unavailable' } });
+      console.error(`Failed to fetch GE ${resourceLabels[key]}:`, error);
+      publish({ [key]: { status: 'unavailable' } });
     }
   }
 
@@ -67,7 +75,9 @@ export function createMarketData(transport: MarketTransport) {
     if (snapshot.prices.status !== 'loading' && snapshot.prices.status !== 'refreshing') {
       void refreshPrices(signal);
     }
-    if (snapshot.mapping.status === 'unavailable') void refreshMapping(signal);
+    for (const key of ['mapping', 'volumes'] as const) {
+      if (snapshot[key].status === 'unavailable') void loadResource(key, signal);
+    }
   }
 
   function start() {
@@ -77,7 +87,9 @@ export function createMarketData(transport: MarketTransport) {
       if (session.signal.aborted) return;
       activeSession = session;
       void refreshPrices(session.signal);
-      if (snapshot.mapping.status !== 'ready') void refreshMapping(session.signal);
+      for (const key of ['mapping', 'volumes'] as const) {
+        if (snapshot[key].status !== 'ready') void loadResource(key, session.signal);
+      }
     });
     const interval = setInterval(refresh, refreshIntervalMs);
     return () => {
