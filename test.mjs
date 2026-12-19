@@ -4,13 +4,16 @@ import puppeteer from 'puppeteer';
 import methods from './src/data/methods.json' with { type: 'json' };
 import { meetsSkillRequirements, skillNames } from './src/player/profile.ts';
 import { createScale } from './src/components/graph/graphData.ts';
+import { allGearIds, resolveMethods } from './src/calculations/gear.ts';
 
 const origin = 'http://afk.test';
 const dist = new URL('./dist/', import.meta.url);
 const cannonballs = 'Cannonballs (Standard)';
 const quote = { high: 1000, low: 1000 };
-const allPrices = Object.fromEntries(methods.flatMap(method =>
-  [...method.inputs, ...method.outputs].map(item => [item.id, quote]),
+// With the default of all gear owned, each row shows its strongest setup.
+const shownMethods = resolveMethods(methods, allGearIds);
+const allPrices = Object.fromEntries([...methods, ...methods.flatMap(method => method.variants ?? [])].flatMap(method =>
+  [...method.inputs ?? [], ...method.outputs ?? []].map(item => [item.id, quote]),
 ));
 // Every output trades 1m a day, except cannonballs: one hour of the standard method is 1% of their volume.
 const volumes = Object.fromEntries(Object.keys(allPrices).map(id => [id, { highPriceVolume: 500_000, lowPriceVolume: 500_000 }]));
@@ -247,13 +250,18 @@ try {
   await waitForTableLayout();
   await page.$eval(tableViewport, node => { node.scrollLeft = node.scrollWidth; });
   await waitForTableSync();
+  const columnToggle = label => `#column-picker-options ::-p-aria(${label})`;
+  await page.click('#column-picker');
+  await page.waitForSelector('#column-picker-options');
   for (const label of ['Economics', 'GE Limit', 'GP/XP', 'AFK Time', 'Market Depth']) {
-    await page.click(`::-p-aria(${label})`);
+    await page.click(columnToggle(label));
     await waitForTableLayout();
     await waitForTableSync();
   }
   assert.equal(await page.$eval(bottomScrollbar, node => node.hidden), true, 'Scrollbar hides when columns fit');
-  for (const label of ['Economics', 'GE Limit', 'GP/XP', 'AFK Time', 'Market Depth']) await page.click(`::-p-aria(${label})`);
+  for (const label of ['Economics', 'GE Limit', 'GP/XP', 'AFK Time', 'Market Depth']) await page.click(columnToggle(label));
+  await page.click('#column-picker');
+  await page.waitForSelector('#column-picker-options', { hidden: true });
   await waitForTableLayout();
   assert.equal(await page.$eval(bottomScrollbar, node => node.hidden), false, 'Rails return with overflowing columns');
   await page.$eval(tableViewport, node => { node.scrollLeft = node.scrollWidth; });
@@ -269,14 +277,14 @@ try {
   const marker = '#graph-panel button[data-method-id]';
   const popout = '#scatter-method-popout';
   await page.waitForSelector(marker, { visible: true });
-  assert.equal(await page.$$eval(marker, nodes => nodes.length), methods.length, 'Every method has its own scatter point');
+  assert.equal(await page.$$eval(marker, nodes => nodes.length), shownMethods.length, 'Every method has its own scatter point');
   assert.equal(await page.$$eval(marker, nodes => nodes.some(node => /overlapping methods/.test(node.getAttribute('aria-label')))), false);
   const idleIconCount = await page.$$eval(`${marker} [data-idle-icon] img`, nodes => nodes.length);
-  assert.ok(idleIconCount > 0 && idleIconCount < methods.length, 'Isolated points show small icons while dense points remain dots');
+  assert.ok(idleIconCount > 0 && idleIconCount < shownMethods.length, 'Isolated points show small icons while dense points remain dots');
 
-  const coincident = Map.groupBy(methods, method => JSON.stringify([method.xp.perHour, method.afk.typicalSeconds]));
-  const xScale = createScale(methods.map(method => method.xp.perHour), 'xp', 5, { logarithmic: false });
-  const yScale = createScale(methods.map(method => method.afk.typicalSeconds), 'afk', 5, { logarithmic: false });
+  const coincident = Map.groupBy(shownMethods, method => JSON.stringify([method.xp.perHour, method.afk.typicalSeconds]));
+  const xScale = createScale(shownMethods.map(method => method.xp.perHour), 'xp', 5, { logarithmic: false });
+  const yScale = createScale(shownMethods.map(method => method.afk.typicalSeconds), 'afk', 5, { logarithmic: false });
 
   // Dot coordinates are the exact axis projections, not displaced collision targets.
   // Every distinct spot remains hoverable even in a dense area, with no icon hit interception.
@@ -319,7 +327,7 @@ try {
     await page.waitForFunction(selector => getComputedStyle(document.querySelector(`${selector} [data-idle-icon]`)).visibility === 'visible', {}, idleMarker);
     const [left, top, bottom, right] = geometry.axis;
     for (const dot of geometry.dots) {
-      const method = methods.find(method => method.id === dot.id);
+      const method = shownMethods.find(method => method.id === dot.id);
       assert.ok(Math.abs(dot.left - (left + (right - left) * xScale.position(method.xp.perHour))) < 0.01, `${dot.id} retains its exact X coordinate at ${width}px (CSSOM subpixel precision)`);
       assert.ok(Math.abs(dot.top - (bottom - (bottom - top) * yScale.position(method.afk.typicalSeconds))) < 0.01, `${dot.id} retains its exact Y coordinate at ${width}px (CSSOM subpixel precision)`);
     }
@@ -370,7 +378,7 @@ try {
 
   await page.focus(marker);
   const firstId = await page.$eval(marker, node => node.dataset.methodId);
-  const firstMethod = methods.find(method => method.id === firstId);
+  const firstMethod = shownMethods.find(method => method.id === firstId);
   await page.keyboard.press('Enter');
   await page.waitForSelector(popout, { visible: true });
   assert.equal(await page.$('dialog'), null, 'Scatter details are not a modal');
@@ -424,7 +432,7 @@ try {
   });
   await page.waitForSelector(popout, { hidden: true });
   await page.waitForSelector(marker);
-  assert.equal(await page.$$eval(marker, nodes => nodes.length), methods.length);
+  assert.equal(await page.$$eval(marker, nodes => nodes.length), shownMethods.length);
   await page.$$eval('#graph-panel select', selects => {
     selects[1].value = 'afk';
     selects[1].dispatchEvent(new Event('change', { bubbles: true }));
@@ -514,7 +522,7 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForSelector('[role="tooltip"]', { hidden: true });
   // The column heading explains the metric on hover.
-  await page.hover('thead ::-p-aria(Market Depth)');
+  await page.hover('::-p-aria(Market Depth)');
   await page.waitForSelector('[role="tooltip"]', { visible: true });
   assert.match(await page.$eval('[role="tooltip"]', node => node.innerText), /share of the item's GE trades in the last 24 hours/);
   await page.mouse.move(0, 0);
@@ -575,7 +583,8 @@ try {
   const tableNames = () => page.$$eval('#methods-panel tbody tr', rows => rows.map(row => row.querySelector('[data-column="method"]')?.innerText ?? ''));
   await page.click('#player-skill-filter');
   assert.equal(await page.$eval('#player-skill-filter', node => node.closest('section').getAttribute('aria-label')), 'Method filters');
-  const expected = methods.filter(method => meetsSkillRequirements(method, playerLevels));
+  const expected = resolveMethods(methods, allGearIds, playerLevels);
+  assert.ok(expected.every(method => meetsSkillRequirements(method, playerLevels)));
   const visible = await tableNames();
   assert.equal(visible.length, expected.length);
   for (const method of expected) assert.ok(visible.some(name => name.includes(method.name)), `Missing eligible method: ${method.id}`);
@@ -611,6 +620,26 @@ try {
   await page.click('#skill-filter');
   await page.click('::-p-aria(Clear Filter)');
   await page.click('#skill-filter');
+
+  // Owned gear swaps each row to its best available setup without adding rows.
+  assert.equal(await page.$eval('#gear-filter-value', node => node.textContent), 'All');
+  assert.ok((await tableNames()).some(name => name.includes('Lobsters (Fish Barrel)')));
+  assert.ok((await tableNames()).some(name => name.includes("Making Prayer Potions (Alchemist's + Goggles + Reagent Pouch)")));
+  await page.click('#gear-filter');
+  await page.click('::-p-aria(Fish barrel)');
+  await page.click('::-p-aria(Reagent pouch)');
+  await waitForText('#gear-filter-value', '3 of 5');
+  const gearNames = await tableNames();
+  assert.equal(gearNames.length, expected.length);
+  assert.ok(!gearNames.some(name => name.includes('Fish Barrel')));
+  assert.ok(gearNames.some(name => name.includes("Making Prayer Potions (Alchemist's + Goggles)")));
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('afk-ownedGear'))),
+    ['amulet-of-chemistry', 'alchemists-amulet', 'prescription-goggles']);
+  await page.click('::-p-aria(Fish barrel)');
+  await page.click('::-p-aria(Reagent pouch)');
+  await waitForText('#gear-filter-value', 'All');
+  await page.click('#gear-filter');
+  await page.waitForSelector('#gear-filter-options', { hidden: true });
 
   // Same-player cooldown avoids another POST. Saved levels restore without fetching.
   await page.focus('#player-rsn');
@@ -694,12 +723,12 @@ try {
   assert.equal(await page.$eval('#player-rsn', node => node.value), '');
   assert.equal(await page.$eval('#player-skill-filter', node => node.disabled && !node.checked), true);
   assert.equal(await page.evaluate(() => localStorage.getItem('afk-player-v1')), null);
-  assert.equal((await tableNames()).length, methods.length);
+  assert.equal((await tableNames()).length, shownMethods.length);
   await page.reload({ waitUntil: 'domcontentloaded' });
   assert.equal(await page.$eval('#player-rsn', node => node.value), '');
   assert.equal(playerRequests.length, 5);
   assert.deepEqual(errors, []);
-  console.log('Browser smoke passed for synchronized table scrollbars, viewport-sticky scrolling, pinned method icons, responsive columns and themes, GE, exact scatter coordinates, space-aware idle icons, nearest-point picking, large centered borderless hover icons, coincident icon galleries and Next cycling, non-modal popouts and dismissal, responsive scatter layout, bars, FAQ, header lookup/reload, OSRS skill layout and icons, hover/focus/Escape, eligibility, saved levels, errors, cooldown, clearing, and responsive themes.');
+  console.log('Browser smoke passed for synchronized table scrollbars, viewport-sticky scrolling, pinned method icons, responsive columns and themes, GE, exact scatter coordinates, space-aware idle icons, nearest-point picking, large centered borderless hover icons, coincident icon galleries and Next cycling, non-modal popouts and dismissal, responsive scatter layout, bars, FAQ, header lookup/reload, OSRS skill layout and icons, hover/focus/Escape, eligibility, owned gear setups, saved levels, errors, cooldown, clearing, and responsive themes.');
 } finally {
   await browser.close();
 }

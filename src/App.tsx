@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useMarketData } from './hooks/useMarketData';
 import { usePlayerData } from './hooks/usePlayerData';
-import { meetsSkillRequirements } from './player/profile';
 import PlayerLookup from './components/PlayerLookup';
-import type { Method } from './calculations/profit';
 import { calculateMethod, hasConfirmedProfit } from './calculations/profit';
+import { allGearIds, gearOptions, ownedGearStorageKey, readOwnedGear, resolveMethods, type GearId, type MethodDefinition } from './calculations/gear';
 import methodsData from './data/methods.json';
 import MethodTable from './components/MethodTable';
 import MethodGraph from './components/graph/MethodGraph';
-import { RefreshCcw, ChevronDown } from 'lucide-react';
+import { RefreshCcw, ChevronDown, Columns3 } from 'lucide-react';
 
 const tabs = [
   { id: 'methods', label: 'Methods' },
@@ -17,7 +16,14 @@ const tabs = [
   { id: 'info', label: 'Info' },
 ] as const;
 
-const methods = methodsData as Method[];
+const methods = methodsData as MethodDefinition[];
+
+// Shared look for the compact, inline-labelled controls in the filter bar.
+const controlShell = 'h-8 w-full min-w-0 sm:w-auto flex items-center rounded border border-border-main bg-input text-sm text-main hover:border-muted focus-within:border-accent focus-within:ring-1 focus-within:ring-accent transition-colors';
+const controlButton = 'gap-2 px-2.5 outline-none cursor-pointer whitespace-nowrap';
+const controlLabel = 'text-xs text-muted whitespace-nowrap';
+const controlSelect = 'appearance-none h-full w-full rounded bg-input pr-8 text-sm text-main outline-none cursor-pointer';
+const checkbox = 'rounded bg-input border-border-main accent-accent text-accent focus:ring-accent cursor-pointer';
 const allSkills = Array.from(new Set(methods.map(m => m.skill))).sort();
 
 function App() {
@@ -33,6 +39,9 @@ function App() {
   const [profitableOnly, setProfitableOnly] = useLocalStorage<boolean>('afk-profitableOnly', false);
   const [selectedSkills, setSelectedSkills] = useLocalStorage<string[]>('afk-selectedSkills', []);
   const [isSkillSelectorOpen, setIsSkillSelectorOpen] = useState(false);
+  const [storedGear, setOwnedGear] = useLocalStorage<GearId[]>(ownedGearStorageKey, allGearIds);
+  const ownedGear = readOwnedGear(storedGear);
+  const [isGearSelectorOpen, setIsGearSelectorOpen] = useState(false);
   
   // Columns
   const [showAfkColumn, setShowAfkColumn] = useLocalStorage<boolean>('afk-showAfkColumn', true);
@@ -40,6 +49,14 @@ function App() {
   const [showGeLimitColumn, setShowGeLimitColumn] = useLocalStorage<boolean>('afk-showGeLimitColumn', false);
   const [showGpXpColumn, setShowGpXpColumn] = useLocalStorage<boolean>('afk-showGpXpColumn', false);
   const [showDepthColumn, setShowDepthColumn] = useLocalStorage<boolean>('afk-showDepthColumn', true);
+  const [isColumnPickerOpen, setIsColumnPickerOpen] = useState(false);
+  const columnToggles = [
+    { label: 'AFK Time', checked: showAfkColumn, set: setShowAfkColumn },
+    { label: 'GP/XP', checked: showGpXpColumn, set: setShowGpXpColumn },
+    { label: 'Economics', checked: showEconomicsColumn, set: setShowEconomicsColumn },
+    { label: 'Market Depth', checked: showDepthColumn, set: setShowDepthColumn },
+    { label: 'GE Limit', checked: showGeLimitColumn, set: setShowGeLimitColumn },
+  ];
 
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number]['id']>('methods');
 
@@ -50,8 +67,8 @@ function App() {
   const latestPrices = 'data' in prices ? prices.data : {};
   const itemMapping = mapping.status === 'ready' ? mapping.data : {};
   const dailyVolumes = volumes.status === 'ready' ? volumes.data : null;
-  const candidates = methods.filter(method => {
-    if (player.enabled && player.profile && !meetsSkillRequirements(method, player.profile.levels)) return false;
+  const levels = player.enabled && player.profile ? player.profile.levels : undefined;
+  const candidates = resolveMethods(methods, ownedGear, levels).filter(method => {
     if (method.afk.typicalSeconds < minAfk) return false;
     if (method.xp.perHour < minXp) return false;
     if (selectedSkills.length > 0 && !selectedSkills.includes(method.skill)) return false;
@@ -165,26 +182,24 @@ function App() {
         </div>
 
         {activeTab !== 'info' && (
-            <section aria-label="Method filters" className="bg-surface p-3 sm:p-4 rounded-lg grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-6 items-end sm:items-center z-10 relative">
-              <div className="flex flex-col relative">
-                <span id="skill-filter-label" className="text-xs text-muted mb-1">Skill Filter</span>
+          <section aria-label="Method filters" className="bg-surface border border-border-main p-2 sm:p-2.5 rounded-lg flex flex-wrap items-center gap-2 z-10 relative">
+            <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto">
+              <div className="relative min-w-0">
                 <button
                   id="skill-filter"
                   aria-labelledby="skill-filter-label skill-filter-value"
                   aria-expanded={isSkillSelectorOpen}
                   onClick={() => setIsSkillSelectorOpen(!isSkillSelectorOpen)}
-                  className="bg-input border border-border-main hover:border-muted focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 px-3 text-sm outline-none text-main cursor-pointer sm:min-w-32 flex justify-between items-center transition-colors"
+                  className={`${controlShell} ${controlButton}`}
                 >
-                  <span id="skill-filter-value">{selectedSkills.length === 0 ? 'All Skills' : `${selectedSkills.length} selected`}</span>
-                  <ChevronDown className="w-4 h-4 text-muted ml-2" />
+                  <span id="skill-filter-label" className={controlLabel}>Skills</span>
+                  <span id="skill-filter-value" className="truncate">{selectedSkills.length === 0 ? 'All' : `${selectedSkills.length} selected`}</span>
+                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted ml-auto shrink-0" />
                 </button>
 
                 {isSkillSelectorOpen && (
                   <>
-                    <div 
-                      className="fixed inset-0 z-10" 
-                      onClick={() => setIsSkillSelectorOpen(false)} 
-                    />
+                    <div className="fixed inset-0 z-10" onClick={() => setIsSkillSelectorOpen(false)} />
                     <div className="absolute top-full mt-2 left-0 bg-surface border border-border-main rounded-lg shadow-xl p-2 z-20 w-40 max-h-96 overflow-y-auto">
                       <div className="grid grid-cols-3 gap-1.5">
                         {allSkills.map(skill => {
@@ -194,25 +209,18 @@ function App() {
                               key={skill}
                               aria-pressed={isSelected}
                               onClick={() => {
-                                if (selectedSkills.length === 0) {
-                                  setSelectedSkills([skill]);
-                                } else {
-                                  if (selectedSkills.includes(skill)) {
-                                    const next = selectedSkills.filter(s => s !== skill);
-                                    setSelectedSkills(next);
-                                  } else {
-                                    setSelectedSkills([...selectedSkills, skill]);
-                                  }
-                                }
+                                if (selectedSkills.length === 0) setSelectedSkills([skill]);
+                                else if (selectedSkills.includes(skill)) setSelectedSkills(selectedSkills.filter(s => s !== skill));
+                                else setSelectedSkills([...selectedSkills, skill]);
                               }}
                               className={`flex items-center justify-center py-1.5 px-2 rounded transition-colors cursor-pointer ${
                                 isSelected ? 'bg-surface-hover border-accent border shadow-sm' : 'bg-input opacity-50 border border-transparent hover:opacity-100'
                               }`}
                               title={skill}
                             >
-                              <img 
-                                src={`https://oldschool.runescape.wiki/images/${skill}_icon.png`} 
-                                alt={skill} 
+                              <img
+                                src={`https://oldschool.runescape.wiki/images/${skill}_icon.png`}
+                                alt={skill}
                                 className="osrs-icon w-5 h-5 object-contain"
                               />
                             </button>
@@ -220,7 +228,7 @@ function App() {
                         })}
                       </div>
                       {selectedSkills.length > 0 && (
-                        <button 
+                        <button
                           onClick={() => setSelectedSkills([])}
                           className="mt-2 w-full text-xs text-accent hover:underline text-center cursor-pointer"
                         >
@@ -232,113 +240,132 @@ function App() {
                 )}
               </div>
 
-              <div className="flex flex-col">
-                <label htmlFor="min-afk" className="text-xs text-muted mb-1">AFK Time (seconds)</label>
-                <div className="relative flex items-center">
-                  <select 
-                    id="min-afk"
-                    value={minAfk} 
-                    onChange={e => setMinAfk(Number(e.target.value))}
-                    className="appearance-none w-full truncate bg-input border border-border-main hover:border-muted focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 pl-3 pr-8 text-sm outline-none text-main cursor-pointer transition-colors"
-                  >
-                    <option value={0}>Any</option>
-                    <option value={30}>≥ 30s (Semi-AFK)</option>
-                    <option value={60}>≥ 60s (AFK)</option>
-                    <option value={120}>≥ 2m (Very AFK)</option>
-                  </select>
-                  <ChevronDown className="w-4 h-4 text-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
+              <div className="relative min-w-0">
+                <button
+                  id="gear-filter"
+                  aria-labelledby="gear-filter-label gear-filter-value"
+                  aria-expanded={isGearSelectorOpen}
+                  aria-controls="gear-filter-options"
+                  onClick={() => setIsGearSelectorOpen(!isGearSelectorOpen)}
+                  title="Each method uses the best setup your selected gear allows."
+                  className={`${controlShell} ${controlButton}`}
+                >
+                  <span id="gear-filter-label" className={controlLabel}>Gear Owned</span>
+                  <span id="gear-filter-value" className="truncate">{ownedGear.length === allGearIds.length ? 'All' : ownedGear.length === 0 ? 'None' : `${ownedGear.length} of ${allGearIds.length}`}</span>
+                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted ml-auto shrink-0" />
+                </button>
+
+                {isGearSelectorOpen && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setIsGearSelectorOpen(false)} />
+                    <fieldset id="gear-filter-options" className="absolute top-full mt-2 right-0 sm:right-auto sm:left-0 bg-surface border border-border-main rounded-lg shadow-xl p-3 z-20 w-56 space-y-2">
+                      <legend className="sr-only">Gear owned</legend>
+                      {gearOptions.map(({ id, name, itemId }) => (
+                        <label key={id} className="flex items-center gap-2 text-sm cursor-pointer text-main">
+                          <input
+                            type="checkbox"
+                            checked={ownedGear.includes(id)}
+                            onChange={e => setOwnedGear(e.target.checked ? [...ownedGear, id] : ownedGear.filter(owned => owned !== id))}
+                            className={checkbox}
+                          />
+                          <img
+                            src={`https://static.runelite.net/cache/item/icon/${itemId}.png`}
+                            alt=""
+                            className={`osrs-icon w-6 h-6 object-contain transition-opacity ${ownedGear.includes(id) ? '' : 'opacity-50'}`}
+                          />
+                          <span>{name}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  </>
+                )}
               </div>
 
-              <div className="col-span-2 sm:col-auto flex flex-col">
-                <label htmlFor="min-xp" className="text-xs text-muted mb-1">Minimum XP/hr</label>
-                <div className="relative flex items-center">
-                  <select 
-                    id="min-xp"
-                    value={minXp} 
-                    onChange={e => setMinXp(Number(e.target.value))}
-                    className="appearance-none w-full bg-input border border-border-main hover:border-muted focus:border-accent focus:ring-1 focus:ring-accent rounded py-1.5 pl-3 pr-8 text-sm outline-none text-main cursor-pointer transition-colors"
-                  >
-                    <option value={0}>0</option>
-                    <option value={20000}>20,000</option>
-                    <option value={40000}>40,000</option>
-                    <option value={60000}>60,000</option>
-                  </select>
-                  <ChevronDown className="w-4 h-4 text-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
+              <div className={`${controlShell} relative`}>
+                <label htmlFor="min-afk" className={`${controlLabel} pointer-events-none absolute left-2.5`}>Min AFK</label>
+                <select
+                  id="min-afk"
+                  value={minAfk}
+                  onChange={e => setMinAfk(Number(e.target.value))}
+                  className={`${controlSelect} pl-[4.25rem]`}
+                >
+                  <option value={0}>Any</option>
+                  <option value={30}>≥ 30s</option>
+                  <option value={60}>≥ 60s</option>
+                  <option value={120}>≥ 2m</option>
+                </select>
+                <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
-              <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-4">
-              <label className="flex items-center space-x-2 text-sm py-2 sm:py-0 cursor-pointer text-main">
-                <input 
-                  type="checkbox" 
+              <div className={`${controlShell} relative`}>
+                <label htmlFor="min-xp" className={`${controlLabel} pointer-events-none absolute left-2.5`}>Min XP/hr</label>
+                <select
+                  id="min-xp"
+                  value={minXp}
+                  onChange={e => setMinXp(Number(e.target.value))}
+                  className={`${controlSelect} pl-[4.75rem]`}
+                >
+                  <option value={0}>Any</option>
+                  <option value={20000}>≥ 20k</option>
+                  <option value={40000}>≥ 40k</option>
+                  <option value={60000}>≥ 60k</option>
+                </select>
+                <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 lg:border-l lg:border-border-main lg:pl-3">
+              <label className="flex items-center gap-2 text-sm cursor-pointer text-main whitespace-nowrap">
+                <input
+                  type="checkbox"
                   checked={profitableOnly}
                   onChange={e => setProfitableOnly(e.target.checked)}
-                  className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
+                  className={checkbox}
                 />
                 <span>Profitable only</span>
               </label>
 
-              <label className={`flex items-center space-x-2 text-sm py-2 sm:py-0 text-main ${player.profile ? 'cursor-pointer' : 'opacity-60'}`}
+              <label className={`flex items-center gap-2 text-sm text-main whitespace-nowrap ${player.profile ? 'cursor-pointer' : 'opacity-60'}`}
                 title={player.profile ? `Filter by ${player.profile.displayName}'s skill levels. Quests and other unlocks are not checked.` : 'Load an RSN in the header to filter by skill levels.'}>
                 <input id="player-skill-filter" type="checkbox" checked={player.enabled} disabled={!player.profile}
                   onChange={event => player.setEnabled(event.target.checked)}
-                  className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer" />
+                  className={checkbox} />
                 <span>RSN level filter</span>
               </label>
-              </div>
+            </div>
 
-              {activeTab === 'methods' && <div className="col-span-2 flex flex-col sm:border-l border-border-main sm:pl-6 sm:ml-auto">
-                <label className="text-xs text-muted mb-1">Columns</label>
-                <div className="flex flex-wrap gap-4">
-                  <label className="flex items-center space-x-1.5 text-sm cursor-pointer text-main">
-                    <input 
-                      type="checkbox" 
-                      checked={showAfkColumn}
-                      onChange={e => setShowAfkColumn(e.target.checked)}
-                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
-                    />
-                    <span>AFK Time</span>
-                  </label>
-                  <label className="flex items-center space-x-1.5 text-sm cursor-pointer text-main">
-                    <input 
-                      type="checkbox" 
-                      checked={showGpXpColumn}
-                      onChange={e => setShowGpXpColumn(e.target.checked)}
-                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
-                    />
-                    <span>GP/XP</span>
-                  </label>
-                  <label className="flex items-center space-x-1.5 text-sm cursor-pointer text-main">
-                    <input 
-                      type="checkbox" 
-                      checked={showEconomicsColumn}
-                      onChange={e => setShowEconomicsColumn(e.target.checked)}
-                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
-                    />
-                    <span>Economics</span>
-                  </label>
-                  <label className="flex items-center space-x-1.5 text-sm cursor-pointer text-main">
-                    <input 
-                      type="checkbox" 
-                      checked={showDepthColumn}
-                      onChange={e => setShowDepthColumn(e.target.checked)}
-                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
-                    />
-                    <span>Market Depth</span>
-                  </label>
-                  <label className="flex items-center space-x-1.5 text-sm cursor-pointer text-main">
-                    <input 
-                      type="checkbox" 
-                      checked={showGeLimitColumn}
-                      onChange={e => setShowGeLimitColumn(e.target.checked)}
-                      className="rounded bg-input border-border-main text-accent focus:ring-accent cursor-pointer"
-                    />
-                    <span>GE Limit</span>
-                  </label>
-                </div>
-              </div>}
-            </section>
+            {activeTab === 'methods' && (
+              <div className="relative ml-auto">
+                <button
+                  id="column-picker"
+                  aria-label="Columns"
+                  aria-expanded={isColumnPickerOpen}
+                  aria-controls="column-picker-options"
+                  onClick={() => setIsColumnPickerOpen(!isColumnPickerOpen)}
+                  className={`${controlShell} ${controlButton}`}
+                >
+                  <Columns3 aria-hidden="true" className="w-4 h-4 text-muted shrink-0" />
+                  <span>Columns</span>
+                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-muted ml-auto shrink-0" />
+                </button>
+
+                {isColumnPickerOpen && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setIsColumnPickerOpen(false)} />
+                    <fieldset id="column-picker-options" className="absolute top-full mt-2 right-0 bg-surface border border-border-main rounded-lg shadow-xl p-3 z-20 w-44 space-y-2">
+                      <legend className="sr-only">Optional table columns</legend>
+                      {columnToggles.map(({ label, checked, set }) => (
+                        <label key={label} className="flex items-center gap-2 text-sm cursor-pointer text-main">
+                          <input type="checkbox" checked={checked} onChange={e => set(e.target.checked)} className={checkbox} />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  </>
+                )}
+              </div>
+            )}
+          </section>
         )}
 
         <div id="methods-panel" role="tabpanel" aria-labelledby="methods-tab" hidden={activeTab !== 'methods'}>
@@ -390,6 +417,17 @@ function App() {
                 Player levels are fetched through <a href="https://wiseoldman.net" target="_blank" rel="noreferrer" className="text-accent hover:underline">Wise Old Man</a>,
                 which records a public hiscores snapshot when you look up or refresh an RSN here.
                 You do not need an account or to visit their site. Hiscores reflect your last OSRS logout or world hop.
+              </p>
+            </div>
+
+            <div id="gear-owned-info" className="space-y-2">
+              <h3 className="text-lg font-semibold text-accent">How does the Gear Owned filter work?</h3>
+              <p>
+                Some methods have a faster or more AFK version that needs extra gear, like a Fish barrel or a Reagent pouch.
+                Tick the gear you own under "Gear Owned" and each method shows the best version you can use, with the setup in its name.
+                Everything is ticked by default. Herblore potions use every ticked item that helps, and pick the
+                Alchemist's amulet over the Amulet of chemistry when you have both. Untick the Amulet of chemistry
+                if you'd rather not spend them.
               </p>
             </div>
             
@@ -454,6 +492,21 @@ function App() {
                 The 47-second AFK window is for auto-crushing a batch of 27 scales; manually crushing is more intensive.
                 Lower Herblore levels or no diary reduce the yield, so the displayed profit does not apply to those setups.
                 See the <a href="https://oldschool.runescape.wiki/w/Lava_scale_shard" target="_blank" rel="noreferrer" className="text-accent hover:underline">Wiki yield table</a>.
+              </p>
+            </div>
+
+            <div className="space-y-2 p-4 rounded-md">
+              <h3 className="text-lg font-semibold text-accent">What setups do the Herblore potion methods assume?</h3>
+              <p>
+                Standard 14+14 potions (Prayer potions and Super restores) follow the <a href="https://oldschool.runescape.wiki/w/Herblore_training" target="_blank" rel="noreferrer" className="text-accent hover:underline">OSRS Wiki Herblore training</a> baseline of 2,500 potions/hr (17s uninterrupted per batch of 14).
+                With the <a href="https://oldschool.runescape.wiki/w/Reagent_pouch" target="_blank" rel="noreferrer" className="text-accent hover:underline">Reagent pouch</a>, you mix 26 potions per bank trip (31s uninterrupted) at an estimated 2,600 potions/hr.
+              </p>
+              <p>
+                Equipment modifiers reflect exact Wiki rates: an <a href="https://oldschool.runescape.wiki/w/Amulet_of_chemistry" target="_blank" rel="noreferrer" className="text-accent hover:underline">Amulet of chemistry</a> adds a 5% chance for an extra dose (5 charges/amulet), while a charged <a href="https://oldschool.runescape.wiki/w/Alchemist%27s_amulet" target="_blank" rel="noreferrer" className="text-accent hover:underline">Alchemist's amulet</a> adds a 15% chance (10 charges per Amulet of chemistry) and <a href="https://oldschool.runescape.wiki/w/Prescription_goggles" target="_blank" rel="noreferrer" className="text-accent hover:underline">Prescription goggles</a> save 10% of secondary ingredients.
+              </p>
+              <p>
+                Extended anti-venom+ (1,833 potions/hr, 49s uninterrupted) and Extended stamina potions (2,500 potions/hr, 32s uninterrupted) use stackable secondaries to brew 27 standard 4-dose potions per inventory directly without decanting.
+                Because 4-dose inputs are already at maximum vial capacity, Amulet of chemistry and Alchemist's amulet do not trigger on them, so only <a href="https://oldschool.runescape.wiki/w/Prescription_goggles" target="_blank" rel="noreferrer" className="text-accent hover:underline">Prescription goggles</a> (saving 10% of stackable secondaries) apply.
               </p>
             </div>
 

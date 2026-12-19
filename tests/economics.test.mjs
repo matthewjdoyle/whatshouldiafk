@@ -3,6 +3,7 @@ import test from 'node:test';
 import methods from '../src/data/methods.json' with { type: 'json' };
 import { calculateMethod, getGpPerXp, hasConfirmedProfit } from '../src/calculations/profit.ts';
 import { getAxisValue, getMetricValue } from '../src/components/graph/graphData.ts';
+import { allGearIds, gearOptions, readOwnedGear, resolveMethod, resolveMethods } from '../src/calculations/gear.ts';
 
 const cannonballs = methods.find(method => method.id === 'cannonballs');
 
@@ -47,4 +48,188 @@ test('fixed coin values and zero profit are known without a live price snapshot'
   assert.equal(getMetricValue(result, 'profit'), 0);
   assert.equal(getGpPerXp(result), null);
   assert.equal(hasConfirmedProfit(result), false);
+});
+
+test('herblore gear is calculated for every combination of amulet, goggles and pouch', () => {
+  assert.equal(methods.some(m => m.id.includes('1-dose')), false, '1-dose decanting methods are removed');
+  assert.equal(
+    methods.some(m => m.skill === 'Herblore' && m.requirements.some(req => /decant|Bob Barter/i.test(req))),
+    false,
+    'Herblore methods do not assume decanting rules',
+  );
+
+  const prices = {
+    99: { high: 5000, low: 5000 },
+    231: { high: 1000, low: 1000 },
+    2434: { high: 8000, low: 8000 },
+    3004: { high: 7000, low: 7000 },
+    223: { high: 500, low: 500 },
+    3024: { high: 12000, low: 12000 },
+    21163: { high: 1000, low: 1000 },
+    12913: { high: 12000, low: 12000 },
+    29784: { high: 1000, low: 1000 },
+    29824: { high: 16000, low: 16000 },
+    12625: { high: 8000, low: 8000 },
+    32362: { high: 400, low: 400 },
+    31638: { high: 13000, low: 13000 },
+  };
+  const C = 'amulet-of-chemistry';
+  const A = 'alchemists-amulet';
+  const G = 'prescription-goggles';
+  const P = 'reagent-pouch';
+  const resolve = (id, gear) => resolveMethod(methods.find(m => m.id === id), gear);
+  const calculate = (id, gear) => calculateMethod(resolve(id, gear), prices, {});
+  const amounts = method => Object.fromEntries(method.inputs.map(input => [input.id, input.amountPerHour]));
+
+  // [gear, potions/hr, secondaries/hr, chemistry amulets/hr, Prayer potion(4)/hr]
+  const prayerCases = [
+    [[], 2500, 2500, 0, 1875],
+    [[C], 2500, 2500, 25, 1906.25],
+    [[A], 2500, 2500, 37.5, 1968.75],
+    [[A, C], 2500, 2500, 37.5, 1968.75],
+    [[G], 2500, 2250, 0, 1875],
+    [[C, G], 2500, 2250, 25, 1906.25],
+    [[A, G], 2500, 2250, 37.5, 1968.75],
+    [[P], 2600, 2600, 0, 1950],
+    [[C, P], 2600, 2600, 26, 1982.5],
+    [[G, P], 2600, 2340, 0, 1950],
+    [[C, G, P], 2600, 2340, 26, 1982.5],
+    [[A, P], 2600, 2600, 39, 2047.5],
+    [allGearIds, 2600, 2340, 39, 2047.5],
+  ];
+  for (const [gear, potions, snape, chemistry, output] of prayerCases) {
+    const result = calculate('making-prayer-potions', gear);
+    const label = gear.join(', ') || 'no gear';
+    assert.deepEqual(amounts(result.method), { 99: potions, 231: snape, ...(chemistry ? { 21163: chemistry } : {}) }, label);
+    assert.equal(result.method.outputs[0].amountPerHour, output, label);
+    assert.equal(result.costPerHour, potions * 5000 + snape * 1000 + chemistry * 1000, label);
+    assert.equal(result.revenuePerHour, output * 7840, label);
+    assert.equal(result.method.xp.perHour, potions === 2600 ? 227_500 : 218_750, label);
+    assert.equal(result.method.afk.typicalSeconds, potions === 2600 ? 31 : 17, label);
+    assert.equal(result.method.level, 38, `${label}: owning Mixology gear already implies 60 Herblore`);
+  }
+
+  // Super restores use the same model with their own secondary.
+  const restore = calculate('making-super-restores', allGearIds);
+  assert.equal(restore.costPerHour, 2600 * 7000 + 2340 * 500 + 39 * 1000);
+  assert.equal(restore.revenuePerHour, 2047.5 * 11760);
+  assert.equal(restore.method.xp.perHour, 370_500);
+  assert.equal(calculate('making-super-restores', [G]).costPerHour, 2500 * 7000 + 2250 * 500);
+
+  // Every distinct setup is reachable: 3 amulet states x goggles x pouch.
+  const subsets = [[]];
+  for (const id of [C, A, G, P]) subsets.push(...subsets.map(subset => [...subset, id]));
+  assert.equal(new Set(subsets.map(gear => resolve('making-prayer-potions', gear).id)).size, 12);
+
+  const full = resolve('making-prayer-potions', allGearIds);
+  assert.equal(full.id, 'making-prayer-potions-alchemists-amulet-prescription-goggles-reagent-pouch');
+  assert.equal(full.name, "Making Prayer Potions (Alchemist's + Goggles + Reagent Pouch)");
+  assert.deepEqual(full.requirements, [], 'Gear is named in the setup, not repeated in the requirements');
+  assert.equal(full.potionGear, undefined);
+  assert.equal(resolve('making-prayer-potions', [C, G]).name, 'Making Prayer Potions (Chemistry + Goggles)');
+  assert.equal(resolve('making-prayer-potions', []).name, 'Making Prayer Potions');
+
+  // 4-dose inputs ignore both amulets, and the pouch does not apply to stackable secondaries.
+  const extAntiVenom = calculate('making-extended-anti-venom-plus', [A, C, P]);
+  assert.equal(extAntiVenom.method.id, 'making-extended-anti-venom-plus');
+  assert.equal(extAntiVenom.method.xp.perHour, 146_640);
+  assert.equal(extAntiVenom.costPerHour, 1833 * 12000 + 7332 * 1000);
+  assert.equal(extAntiVenom.revenuePerHour, 1833 * (16000 - 320));
+  const extAntiVenomGoggles = calculate('making-extended-anti-venom-plus', allGearIds);
+  assert.equal(extAntiVenomGoggles.method.name, 'Making Extended Anti-Venom+ (Goggles)');
+  assert.equal(extAntiVenomGoggles.costPerHour, 1833 * 12000 + 6598.8 * 1000);
+  assert.equal(extAntiVenomGoggles.revenuePerHour, 1833 * (16000 - 320));
+
+  const extStamina = calculate('making-extended-stamina-potions', [A, C, P]);
+  assert.equal(extStamina.method.xp.perHour, 275_000);
+  assert.equal(extStamina.costPerHour, 2500 * 8000 + 10000 * 400);
+  assert.equal(extStamina.revenuePerHour, 2500 * (13000 - 260));
+  const extStaminaGoggles = calculate('making-extended-stamina-potions', allGearIds);
+  assert.equal(extStaminaGoggles.costPerHour, 2500 * 8000 + 9000 * 400);
+  assert.equal(extStaminaGoggles.revenuePerHour, 2500 * (13000 - 260));
+
+  const potionMethods = methods.filter(m => m.skill === 'Herblore' && m.id.startsWith('making-'));
+  assert.equal(potionMethods.length, 8, 'One row per potion');
+  for (const method of potionMethods.flatMap(m => subsets.map(gear => resolveMethod(m, gear)))) {
+    assert.ok(method.afk.typicalSeconds > 0);
+    assert.ok(method.afk.interactionsPerHour > 0);
+    assert.ok(method.inputs.length >= 2);
+    assert.equal(method.outputs.length, 1);
+  }
+});
+
+test('owned gear picks the strongest listed variant and falls back by gear and level', () => {
+  const lobsters = methods.find(m => m.id === 'lobsters');
+  assert.equal(resolveMethod(lobsters, []).name, 'Lobsters');
+  assert.equal(resolveMethod(lobsters, ['reagent-pouch']).name, 'Lobsters');
+  const barrel = resolveMethod(lobsters, ['fish-barrel']);
+  assert.equal(barrel.name, 'Lobsters (Fish Barrel)');
+  assert.equal(barrel.afk.typicalSeconds, 110);
+  assert.equal(barrel.skill, 'Fishing', 'Omitted variant fields inherit from the base');
+  assert.equal(barrel.variants, undefined);
+
+  assert.deepEqual(barrel.requirements, [], 'Gear is named in the setup, and basic tools are not listed');
+
+  const definition = {
+    ...lobsters,
+    id: 'test',
+    variants: [
+      { id: 'test-barrel', name: 'Test (Barrel)', gear: ['fish-barrel'] },
+      { id: 'test-both', name: 'Test (Both)', gear: ['fish-barrel', 'reagent-pouch'], level: 60 },
+    ],
+  };
+  const id = (gear, levels) => resolveMethod(definition, gear, levels)?.id ?? null;
+  assert.equal(id(['reagent-pouch']), 'test', 'A variant needs all of its gear');
+  assert.equal(id(['fish-barrel', 'reagent-pouch']), 'test-both');
+  assert.equal(id(allGearIds, { Fishing: 59 }), 'test-barrel', 'A variant above the player level falls back');
+  assert.equal(id(allGearIds, {}), 'test-both', 'Unknown levels do not block a variant');
+  assert.equal(id(allGearIds, { Fishing: 39 }), null);
+
+  // Methods that previously assumed a barrel now have a no-barrel base.
+  for (const id of ['karambwans', 'dark-crabs', 'cave-eels']) {
+    const method = methods.find(m => m.id === id);
+    assert.equal(resolveMethod(method, []).id, id);
+    assert.equal(resolveMethod(method, ['fish-barrel']).id, `${id}-fish-barrel`);
+    assert.ok(!method.requirements.includes('Fish barrel'));
+  }
+  const darkCrabs = calculateMethod(resolveMethod(methods.find(m => m.id === 'dark-crabs'), []), { 11940: { high: 100, low: 100 } }, {});
+  assert.equal(darkCrabs.costPerHour, 308 * 100 + 308 * 50, 'Noting at Piles costs 50 coins per crab');
+
+  assert.equal(resolveMethods(methods, []).length, methods.length, 'Gear never adds or removes rows');
+  assert.equal(resolveMethods(methods, allGearIds).length, methods.length);
+});
+
+test('saved gear ignores unknown values and defaults to all gear', () => {
+  assert.deepEqual(readOwnedGear(null), allGearIds);
+  assert.deepEqual(readOwnedGear('fish-barrel'), allGearIds);
+  assert.deepEqual(readOwnedGear([]), []);
+  assert.deepEqual(readOwnedGear(['reagent-pouch', 'dragon-pickaxe', 'fish-barrel', 'fish-barrel']), ['fish-barrel', 'reagent-pouch']);
+});
+
+test('method variants and potion gear are well formed', () => {
+  const ids = new Set();
+  const gearIds = new Set(gearOptions.map(option => option.id));
+  for (const method of methods) {
+    for (const id of [method.id, ...(method.variants ?? []).map(v => v.id)]) {
+      assert.ok(!ids.has(id), `Duplicate method id ${id}`);
+      ids.add(id);
+    }
+    for (const variant of method.variants ?? []) {
+      assert.ok(variant.gear.length > 0, `${variant.id} needs gear`);
+      for (const gear of variant.gear) assert.ok(gearIds.has(gear), `${variant.id} uses unknown gear ${gear}`);
+      assert.ok((variant.level ?? method.level) >= method.level, `${variant.id} cannot need a lower level than its base`);
+    }
+    assert.ok(method.skill !== 'Herblore' || !method.requirements.includes('Druidic Ritual'), `${method.id}: training Herblore already needs Druidic Ritual`);
+    for (const variant of method.variants ?? []) {
+      const names = variant.gear.map(gear => gearOptions.find(option => option.id === gear).name.toLowerCase());
+      assert.ok(!(variant.requirements ?? []).some(req => names.some(name => req.toLowerCase().includes(name))), `${variant.id} repeats its gear in requirements`);
+    }
+    if (method.potionGear) {
+      const { doses, secondaryId } = method.potionGear;
+      assert.equal(method.variants, undefined, `${method.id} uses either variants or potionGear`);
+      assert.equal(method.skill, 'Herblore');
+      assert.ok(Number.isInteger(doses) && doses >= 1 && doses <= 4, `${method.id} doses`);
+      assert.ok(method.inputs.slice(1).some(input => input.id === secondaryId), `${method.id} secondary must be a non-base input`);
+    }
+  }
 });

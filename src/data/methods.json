@@ -92,8 +92,7 @@
       }
     ],
     "requirements": [
-      "The Tourist Trap",
-      "Hammer and bank-adjacent anvil"
+      "The Tourist Trap"
     ]
   },
   {
@@ -195,24 +194,47 @@
     "skill": "Fishing",
     "level": 65,
     "afk": {
-      "typicalSeconds": 253,
-      "interactionsPerHour": 14,
+      "typicalSeconds": 129,
+      "interactionsPerHour": 28,
       "bankingComplexity": "Medium"
     },
     "xp": {
-      "perHour": 40000
+      "perHour": 36000
     },
     "inputs": [],
     "outputs": [
       {
         "name": "Raw karambwan",
         "id": 3142,
-        "amountPerHour": 800
+        "amountPerHour": 720
       }
     ],
     "requirements": [
-      "Tai Bwo Wannai Trio",
-      "Fish barrel"
+      "Tai Bwo Wannai Trio"
+    ],
+    "variants": [
+      {
+        "id": "karambwans-fish-barrel",
+        "name": "Karambwans (Fish Barrel)",
+        "gear": [
+          "fish-barrel"
+        ],
+        "afk": {
+          "typicalSeconds": 253,
+          "interactionsPerHour": 14,
+          "bankingComplexity": "Medium"
+        },
+        "xp": {
+          "perHour": 40000
+        },
+        "outputs": [
+          {
+            "name": "Raw karambwan",
+            "id": 3142,
+            "amountPerHour": 800
+          }
+        ]
+      }
     ]
   },
   {
@@ -223,28 +245,67 @@
     "afk": {
       "typicalSeconds": 300,
       "interactionsPerHour": 12,
-      "bankingComplexity": "High"
+      "bankingComplexity": "Low"
     },
     "xp": {
-      "perHour": 45500
+      "perHour": 40040
     },
     "inputs": [
       {
         "name": "Dark fishing bait",
         "id": 11940,
-        "amountPerHour": 350
+        "amountPerHour": 308
+      },
+      {
+        "name": "Coins",
+        "id": 995,
+        "amountPerHour": 15400
       }
     ],
     "outputs": [
       {
         "name": "Raw dark crab",
         "id": 11934,
-        "amountPerHour": 350
+        "amountPerHour": 308
       }
     ],
     "requirements": [
       "Wilderness Elite Diary (recommended)",
-      "Fish barrel"
+      "Noted at Piles"
+    ],
+    "variants": [
+      {
+        "id": "dark-crabs-fish-barrel",
+        "name": "Dark crabs (Fish Barrel)",
+        "gear": [
+          "fish-barrel"
+        ],
+        "afk": {
+          "typicalSeconds": 300,
+          "interactionsPerHour": 12,
+          "bankingComplexity": "High"
+        },
+        "xp": {
+          "perHour": 45500
+        },
+        "inputs": [
+          {
+            "name": "Dark fishing bait",
+            "id": 11940,
+            "amountPerHour": 350
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Raw dark crab",
+            "id": 11934,
+            "amountPerHour": 350
+          }
+        ],
+        "requirements": [
+          "Wilderness Elite Diary (recommended)"
+        ]
+      }
     ]
   },
   {
@@ -274,14 +335,13 @@
         "amountPerHour": 150
       }
     ],
-    "requirements": [
-      "Fishing rod",
-      "sandworms"
-    ]
+    "requirements": []
   },
   {
     "id": "sacred-eels",
-    "additionalSkillRequirements": { "Cooking": 72 },
+    "additionalSkillRequirements": {
+      "Cooking": 72
+    },
     "name": "Sacred eels",
     "skill": "Fishing",
     "level": 87,
@@ -303,7 +363,7 @@
     ],
     "requirements": [
       "Regicide",
-      "Cooking 72"
+      "72 Cooking"
     ]
   },
   {
@@ -348,30 +408,60 @@
     "skill": "Fishing",
     "level": 38,
     "afk": {
-      "typicalSeconds": 120,
-      "interactionsPerHour": 30,
+      "typicalSeconds": 103,
+      "interactionsPerHour": 35,
       "bankingComplexity": "Low"
     },
     "xp": {
-      "perHour": 20000
+      "perHour": 18000
     },
     "inputs": [
       {
         "name": "Fishing bait",
         "id": 313,
-        "amountPerHour": 300
+        "amountPerHour": 270
       }
     ],
     "outputs": [
       {
         "name": "Raw cave eel",
         "id": 5001,
-        "amountPerHour": 300
+        "amountPerHour": 270
       }
     ],
     "requirements": [
-      "Tears of Guthix",
-      "Fish barrel"
+      "Tears of Guthix"
+    ],
+    "variants": [
+      {
+        "id": "cave-eels-fish-barrel",
+        "name": "Cave eels (Fish Barrel)",
+        "gear": [
+          "fish-barrel"
+        ],
+        "afk": {
+          "typicalSeconds": 120,
+          "interactionsPerHour": 30,
+          "bankingComplexity": "Low"
+        },
+        "xp": {
+          "perHour": 20000
+        },
+        "inputs": [
+          {
+            "name": "Fishing bait",
+            "id": 313,
+            "amountPerHour": 300
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Raw cave eel",
+            "id": 5001,
+            "amountPerHour": 300
+          }
+        ]
+      }
     ]
   },
   {
@@ -420,34 +510,30 @@
         "amountPerHour": 365
       }
     ],
-    "requirements": [
-      "Lobster pot"
-    ]
-  },
-  {
-    "id": "lobsters-fish-barrel",
-    "name": "Lobsters (Fish Barrel)",
-    "skill": "Fishing",
-    "level": 40,
-    "afk": {
-      "typicalSeconds": 110,
-      "interactionsPerHour": 33,
-      "bankingComplexity": "Low"
-    },
-    "xp": {
-      "perHour": 36000
-    },
-    "inputs": [],
-    "outputs": [
+    "requirements": [],
+    "variants": [
       {
-        "name": "Raw lobster",
-        "id": 377,
-        "amountPerHour": 400
+        "id": "lobsters-fish-barrel",
+        "name": "Lobsters (Fish Barrel)",
+        "gear": [
+          "fish-barrel"
+        ],
+        "afk": {
+          "typicalSeconds": 110,
+          "interactionsPerHour": 33,
+          "bankingComplexity": "Low"
+        },
+        "xp": {
+          "perHour": 36000
+        },
+        "outputs": [
+          {
+            "name": "Raw lobster",
+            "id": 377,
+            "amountPerHour": 400
+          }
+        ]
       }
-    ],
-    "requirements": [
-      "Lobster pot",
-      "Fish barrel"
     ]
   },
   {
@@ -476,39 +562,35 @@
         "amountPerHour": 220
       }
     ],
-    "requirements": [
-      "Harpoon"
-    ]
-  },
-  {
-    "id": "tuna-swordfish-fish-barrel",
-    "name": "Tuna & Swordfish (Fish Barrel)",
-    "skill": "Fishing",
-    "level": 50,
-    "afk": {
-      "typicalSeconds": 110,
-      "interactionsPerHour": 33,
-      "bankingComplexity": "Low"
-    },
-    "xp": {
-      "perHour": 37400
-    },
-    "inputs": [],
-    "outputs": [
+    "requirements": [],
+    "variants": [
       {
-        "name": "Raw swordfish",
-        "id": 371,
-        "amountPerHour": 190
-      },
-      {
-        "name": "Raw tuna",
-        "id": 359,
-        "amountPerHour": 230
+        "id": "tuna-swordfish-fish-barrel",
+        "name": "Tuna & Swordfish (Fish Barrel)",
+        "gear": [
+          "fish-barrel"
+        ],
+        "afk": {
+          "typicalSeconds": 110,
+          "interactionsPerHour": 33,
+          "bankingComplexity": "Low"
+        },
+        "xp": {
+          "perHour": 37400
+        },
+        "outputs": [
+          {
+            "name": "Raw swordfish",
+            "id": 371,
+            "amountPerHour": 190
+          },
+          {
+            "name": "Raw tuna",
+            "id": 359,
+            "amountPerHour": 230
+          }
+        ]
       }
-    ],
-    "requirements": [
-      "Harpoon",
-      "Fish barrel"
     ]
   },
   {
@@ -532,34 +614,30 @@
         "amountPerHour": 130
       }
     ],
-    "requirements": [
-      "Harpoon"
-    ]
-  },
-  {
-    "id": "sharks-fish-barrel",
-    "name": "Sharks (Fish Barrel)",
-    "skill": "Fishing",
-    "level": 76,
-    "afk": {
-      "typicalSeconds": 210,
-      "interactionsPerHour": 17,
-      "bankingComplexity": "Low"
-    },
-    "xp": {
-      "perHour": 14850
-    },
-    "inputs": [],
-    "outputs": [
+    "requirements": [],
+    "variants": [
       {
-        "name": "Raw shark",
-        "id": 383,
-        "amountPerHour": 135
+        "id": "sharks-fish-barrel",
+        "name": "Sharks (Fish Barrel)",
+        "gear": [
+          "fish-barrel"
+        ],
+        "afk": {
+          "typicalSeconds": 210,
+          "interactionsPerHour": 17,
+          "bankingComplexity": "Low"
+        },
+        "xp": {
+          "perHour": 14850
+        },
+        "outputs": [
+          {
+            "name": "Raw shark",
+            "id": 383,
+            "amountPerHour": 135
+          }
+        ]
       }
-    ],
-    "requirements": [
-      "Harpoon",
-      "Fish barrel"
     ]
   },
   {
@@ -594,50 +672,50 @@
         "amountPerHour": 295
       }
     ],
-    "requirements": [
-      "Fly fishing rod"
-    ]
-  },
-  {
-    "id": "fly-fishing-fish-barrel",
-    "name": "Fly Fishing (Trout & Salmon, Fish Barrel)",
-    "skill": "Fishing",
-    "level": 30,
-    "afk": {
-      "typicalSeconds": 90,
-      "interactionsPerHour": 40,
-      "bankingComplexity": "Low"
-    },
-    "xp": {
-      "perHour": 46000
-    },
-    "inputs": [
+    "requirements": [],
+    "variants": [
       {
-        "name": "Feather",
-        "id": 314,
-        "amountPerHour": 750
+        "id": "fly-fishing-fish-barrel",
+        "name": "Fly Fishing (Trout & Salmon, Fish Barrel)",
+        "gear": [
+          "fish-barrel"
+        ],
+        "afk": {
+          "typicalSeconds": 90,
+          "interactionsPerHour": 40,
+          "bankingComplexity": "Low"
+        },
+        "xp": {
+          "perHour": 46000
+        },
+        "inputs": [
+          {
+            "name": "Feather",
+            "id": 314,
+            "amountPerHour": 750
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Raw salmon",
+            "id": 331,
+            "amountPerHour": 435
+          },
+          {
+            "name": "Raw trout",
+            "id": 335,
+            "amountPerHour": 315
+          }
+        ]
       }
-    ],
-    "outputs": [
-      {
-        "name": "Raw salmon",
-        "id": 331,
-        "amountPerHour": 435
-      },
-      {
-        "name": "Raw trout",
-        "id": 335,
-        "amountPerHour": 315
-      }
-    ],
-    "requirements": [
-      "Fly fishing rod",
-      "Fish barrel"
     ]
   },
   {
     "id": "barbarian-fishing",
-    "additionalSkillRequirements": { "Agility": 45, "Strength": 45 },
+    "additionalSkillRequirements": {
+      "Agility": 45,
+      "Strength": 45
+    },
     "name": "Barbarian Fishing",
     "iconUrl": "https://static.runelite.net/cache/item/icon/11332.png",
     "skill": "Fishing",
@@ -660,37 +738,26 @@
     "outputs": [],
     "requirements": [
       "Barbarian Training",
-      "45 Agility, 45 Strength",
-      "Barbarian rod"
-    ]
-  },
-  {
-    "id": "barbarian-fishing-fish-barrel",
-    "additionalSkillRequirements": { "Agility": 45, "Strength": 45 },
-    "name": "Barbarian Fishing (Fish Barrel)",
-    "iconUrl": "https://static.runelite.net/cache/item/icon/11332.png",
-    "skill": "Fishing",
-    "level": 70,
-    "afk": {
-      "typicalSeconds": 100,
-      "interactionsPerHour": 36,
-      "bankingComplexity": "Low"
-    },
-    "xp": {
-      "perHour": 55000
-    },
-    "inputs": [
-      {
-        "name": "Feather",
-        "id": 314,
-        "amountPerHour": 800
-      }
+      "45 Agility, 45 Strength"
     ],
-    "outputs": [],
-    "requirements": [
-      "Barbarian Training",
-      "45 Agility, 45 Strength",
-      "Barbarian rod, Fish barrel (CoX bank)"
+    "variants": [
+      {
+        "id": "barbarian-fishing-fish-barrel",
+        "name": "Barbarian Fishing (Fish Barrel)",
+        "gear": [
+          "fish-barrel"
+        ],
+        "afk": {
+          "typicalSeconds": 100,
+          "interactionsPerHour": 36,
+          "bankingComplexity": "Low"
+        },
+        "requirements": [
+          "Barbarian Training",
+          "45 Agility, 45 Strength",
+          "CoX bank"
+        ]
+      }
     ]
   },
   {
@@ -717,8 +784,7 @@
     ],
     "requirements": [
       "Fishing Contest",
-      "Full angler's outfit",
-      "Small fishing net"
+      "Full angler's outfit"
     ]
   },
   {
@@ -742,9 +808,7 @@
         "amountPerHour": 91
       }
     ],
-    "requirements": [
-      "Mining guild access"
-    ]
+    "requirements": []
   },
   {
     "id": "shooting-stars",
@@ -790,9 +854,7 @@
         "amountPerHour": 170
       }
     ],
-    "requirements": [
-      "Woodcutting Guild"
-    ]
+    "requirements": []
   },
   {
     "id": "magic-trees",
@@ -883,7 +945,6 @@
       }
     ],
     "requirements": [
-      "Lunar Diplomacy",
       "Dream Mentor"
     ]
   },
@@ -935,7 +996,6 @@
       }
     ],
     "requirements": [
-      "Lunar Diplomacy",
       "Dream Mentor"
     ]
   },
@@ -982,7 +1042,6 @@
       }
     ],
     "requirements": [
-      "Lunar Diplomacy",
       "Dream Mentor"
     ]
   },
@@ -1034,7 +1093,6 @@
       }
     ],
     "requirements": [
-      "Lunar Diplomacy",
       "Dream Mentor"
     ]
   },
@@ -1081,7 +1139,6 @@
       }
     ],
     "requirements": [
-      "Lunar Diplomacy",
       "Dream Mentor"
     ]
   },
@@ -1133,7 +1190,6 @@
       }
     ],
     "requirements": [
-      "Lunar Diplomacy",
       "Dream Mentor"
     ]
   },
@@ -1180,7 +1236,6 @@
       }
     ],
     "requirements": [
-      "Lunar Diplomacy",
       "Dream Mentor"
     ]
   },
@@ -1232,7 +1287,6 @@
       }
     ],
     "requirements": [
-      "Lunar Diplomacy",
       "Dream Mentor"
     ]
   },
@@ -1304,9 +1358,7 @@
         "amountPerHour": 1700
       }
     ],
-    "requirements": [
-      "Glassblowing pipe"
-    ]
+    "requirements": []
   },
   {
     "id": "cooking-sharks",
@@ -1398,7 +1450,7 @@
       }
     ],
     "requirements": [
-      "Rates assume no burns (Cooking cape or 93 Cooking with cooking gauntlets at Hosidius Kitchen)"
+      "Cooking gauntlets (recommended)"
     ]
   },
   {
@@ -1455,7 +1507,7 @@
     "outputs": [],
     "requirements": [
       "F2P",
-      "Forester's campfire beside a bank"
+      "Forester's campfire"
     ]
   },
   {
@@ -1485,9 +1537,7 @@
         "amountPerHour": 1475
       }
     ],
-    "requirements": [
-      "Knife"
-    ]
+    "requirements": []
   },
   {
     "id": "yew-longbow-u",
@@ -1516,9 +1566,7 @@
         "amountPerHour": 1475
       }
     ],
-    "requirements": [
-      "Knife"
-    ]
+    "requirements": []
   },
   {
     "id": "stringing-magic-longbows",
@@ -1575,9 +1623,7 @@
         "amountPerHour": 2600
       }
     ],
-    "requirements": [
-      "100% Arceuus favour"
-    ]
+    "requirements": []
   },
   {
     "id": "smelting-gold-bars",
@@ -1637,9 +1683,7 @@
         "amountPerHour": 2800
       }
     ],
-    "requirements": [
-      "Chisel"
-    ]
+    "requirements": []
   },
   {
     "id": "cutting-dragonstones",
@@ -1668,9 +1712,7 @@
         "amountPerHour": 2800
       }
     ],
-    "requirements": [
-      "Chisel"
-    ]
+    "requirements": []
   },
   {
     "id": "gemstone-crab",
@@ -1755,9 +1797,7 @@
         "amountPerHour": 2150
       }
     ],
-    "requirements": [
-      "100% Arceuus favour"
-    ]
+    "requirements": []
   },
   {
     "id": "splashing-fire-strike",
@@ -1787,7 +1827,7 @@
     "outputs": [],
     "requirements": [
       "Staff of fire",
-      "Negative magic bonus gear (-65)"
+      "-65 Magic attack bonus"
     ]
   },
   {
@@ -1837,7 +1877,7 @@
       }
     ],
     "requirements": [
-      "100 Golden nuggets (for upper level access)"
+      "100 golden nuggets"
     ]
   },
   {
@@ -1867,9 +1907,7 @@
         "amountPerHour": 2800
       }
     ],
-    "requirements": [
-      "Chisel"
-    ]
+    "requirements": []
   },
   {
     "id": "unstrung-ruby-amulets",
@@ -1904,8 +1942,7 @@
       }
     ],
     "requirements": [
-      "F2P",
-      "Amulet mould and Edgeville furnace"
+      "F2P"
     ]
   },
   {
@@ -1940,9 +1977,7 @@
         "amountPerHour": 1200
       }
     ],
-    "requirements": [
-      "Bracelet mould and Edgeville furnace"
-    ]
+    "requirements": []
   },
   {
     "id": "crafting-diamond-bracelets",
@@ -1976,9 +2011,7 @@
         "amountPerHour": 1200
       }
     ],
-    "requirements": [
-      "Bracelet mould and Edgeville furnace"
-    ]
+    "requirements": []
   },
   {
     "id": "crafting-diamond-amulets-u",
@@ -2013,13 +2046,13 @@
       }
     ],
     "requirements": [
-      "F2P",
-      "Amulet mould and Edgeville furnace"
+      "F2P"
     ]
   },
   {
     "id": "merchant-shipwrecks",
     "name": "Merchant shipwreck salvaging",
+    "iconUrl": "https://static.runelite.net/cache/item/icon/32212.png",
     "skill": "Sailing",
     "level": 87,
     "afk": {
@@ -2195,12 +2228,13 @@
     ],
     "requirements": [
       "Sailing sloop",
-      "Salvaging station (facility)"
+      "Salvaging station"
     ]
   },
   {
     "id": "fremennik-shipwrecks",
     "name": "Fremennik shipwreck salvaging",
+    "iconUrl": "https://static.runelite.net/cache/item/icon/32211.png",
     "skill": "Sailing",
     "level": 80,
     "afk": {
@@ -2281,12 +2315,13 @@
     ],
     "requirements": [
       "Sailing sloop",
-      "Salvaging station (facility)"
+      "Salvaging station"
     ]
   },
   {
     "id": "mercenary-shipwrecks",
     "name": "Mercenary shipwreck salvaging",
+    "iconUrl": "https://static.runelite.net/cache/item/icon/32210.png",
     "skill": "Sailing",
     "level": 73,
     "afk": {
@@ -2396,13 +2431,13 @@
       },
       {
         "name": "Salvor's paint",
-        "id": 32876,
+        "id": 32099,
         "amountPerHour": 0.01
       }
     ],
     "requirements": [
       "Sailing sloop",
-      "Salvaging station (facility)"
+      "Salvaging station"
     ]
   },
   {
@@ -2432,7 +2467,9 @@
   },
   {
     "id": "ironwood-trees",
-    "additionalSkillRequirements": { "Sailing": 72 },
+    "additionalSkillRequirements": {
+      "Sailing": 72
+    },
     "name": "Ironwood trees",
     "skill": "Woodcutting",
     "level": 80,
@@ -2459,7 +2496,9 @@
   },
   {
     "id": "rosewood-trees",
-    "additionalSkillRequirements": { "Sailing": 79 },
+    "additionalSkillRequirements": {
+      "Sailing": 79
+    },
     "name": "Rosewood trees",
     "skill": "Woodcutting",
     "level": 92,
@@ -2486,7 +2525,9 @@
   },
   {
     "id": "seeking-dragon-arrows-engorged",
-    "additionalSkillRequirements": { "Fletching": 90 },
+    "additionalSkillRequirements": {
+      "Fletching": 90
+    },
     "name": "Seeking Dragon Arrows (Engorged Tree)",
     "skill": "Woodcutting",
     "level": 77,
@@ -2525,7 +2566,7 @@
     "requirements": [
       "The Blood Moon Rises",
       "90 Fletching",
-      "Dragon axe, bucket, knife"
+      "Dragon axe"
     ]
   },
   {
@@ -2555,9 +2596,7 @@
         "amountPerHour": 21600
       }
     ],
-    "requirements": [
-      "Chisel"
-    ]
+    "requirements": []
   },
   {
     "id": "auto-crushing-lava-scales",
@@ -2587,8 +2626,7 @@
       }
     ],
     "requirements": [
-      "Hard Wilderness Diary",
-      "Pestle and mortar"
+      "Hard Wilderness Diary"
     ]
   },
   {
@@ -2628,9 +2666,7 @@
         "amountPerHour": 2400
       }
     ],
-    "requirements": [
-      "Pandemonium"
-    ]
+    "requirements": []
   },
   {
     "id": "oak-repair-kits",
@@ -2670,9 +2706,7 @@
       }
     ],
     "requirements": [
-      "Pandemonium",
-      "Shipwrights' Workbench",
-      "Hammer and saw"
+      "Shipwrights' Workbench"
     ]
   },
   {
@@ -2713,9 +2747,7 @@
       }
     ],
     "requirements": [
-      "Pandemonium",
-      "Shipwrights' Workbench",
-      "Hammer and saw"
+      "Shipwrights' Workbench"
     ]
   },
   {
@@ -2756,9 +2788,7 @@
       }
     ],
     "requirements": [
-      "Pandemonium",
-      "Shipwrights' Workbench",
-      "Hammer and saw"
+      "Shipwrights' Workbench"
     ]
   },
   {
@@ -2799,9 +2829,7 @@
       }
     ],
     "requirements": [
-      "Pandemonium",
-      "Shipwrights' Workbench",
-      "Hammer and saw"
+      "Shipwrights' Workbench"
     ]
   },
   {
@@ -2842,9 +2870,7 @@
       }
     ],
     "requirements": [
-      "Pandemonium",
-      "Shipwrights' Workbench",
-      "Hammer and saw"
+      "Shipwrights' Workbench"
     ]
   },
   {
@@ -2885,9 +2911,7 @@
       }
     ],
     "requirements": [
-      "Pandemonium",
-      "Shipwrights' Workbench",
-      "Hammer and saw"
+      "Shipwrights' Workbench"
     ]
   },
   {
@@ -2917,9 +2941,7 @@
         "amountPerHour": 33600
       }
     ],
-    "requirements": [
-      "Chisel (Jeweller's chisel recommended)"
-    ]
+    "requirements": []
   },
   {
     "id": "cutting-ruby-bolt-tips",
@@ -2948,9 +2970,7 @@
         "amountPerHour": 33600
       }
     ],
-    "requirements": [
-      "Chisel (Jeweller's chisel recommended)"
-    ]
+    "requirements": []
   },
   {
     "id": "fletching-headless-arrows",
@@ -3014,7 +3034,6 @@
       }
     ],
     "requirements": [
-      "Knife",
       "Started Big Chompy Bird Hunting"
     ]
   },
@@ -3045,9 +3064,7 @@
         "amountPerHour": 2800
       }
     ],
-    "requirements": [
-      "Druidic Ritual"
-    ]
+    "requirements": []
   },
   {
     "id": "cleaning-grimy-irit",
@@ -3076,9 +3093,7 @@
         "amountPerHour": 2800
       }
     ],
-    "requirements": [
-      "Druidic Ritual"
-    ]
+    "requirements": []
   },
   {
     "id": "cleaning-grimy-kwuarm",
@@ -3107,9 +3122,7 @@
         "amountPerHour": 2800
       }
     ],
-    "requirements": [
-      "Druidic Ritual"
-    ]
+    "requirements": []
   },
   {
     "id": "cleaning-grimy-lantadyme",
@@ -3138,9 +3151,7 @@
         "amountPerHour": 2800
       }
     ],
-    "requirements": [
-      "Druidic Ritual"
-    ]
+    "requirements": []
   },
   {
     "id": "making-guam-potions-unf",
@@ -3174,9 +3185,7 @@
         "amountPerHour": 4000
       }
     ],
-    "requirements": [
-      "Druidic Ritual"
-    ]
+    "requirements": []
   },
   {
     "id": "making-harralander-potions-unf",
@@ -3210,9 +3219,7 @@
         "amountPerHour": 4000
       }
     ],
-    "requirements": [
-      "Druidic Ritual"
-    ]
+    "requirements": []
   },
   {
     "id": "making-irit-potions-unf",
@@ -3246,9 +3253,7 @@
         "amountPerHour": 4000
       }
     ],
-    "requirements": [
-      "Druidic Ritual"
-    ]
+    "requirements": []
   },
   {
     "id": "making-kwuarm-potions-unf",
@@ -3282,8 +3287,168 @@
         "amountPerHour": 4000
       }
     ],
-    "requirements": [
-      "Druidic Ritual"
-    ]
+    "requirements": []
+  },
+  {
+    "id": "making-prayer-potions",
+    "name": "Making Prayer Potions",
+    "skill": "Herblore",
+    "level": 38,
+    "afk": {
+      "typicalSeconds": 17,
+      "interactionsPerHour": 179,
+      "bankingComplexity": "Low"
+    },
+    "xp": {
+      "perHour": 218750
+    },
+    "inputs": [
+      {
+        "name": "Ranarr potion (unf)",
+        "id": 99,
+        "amountPerHour": 2500
+      },
+      {
+        "name": "Snape grass",
+        "id": 231,
+        "amountPerHour": 2500
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Prayer potion(4)",
+        "id": 2434,
+        "amountPerHour": 1875
+      }
+    ],
+    "requirements": [],
+    "potionGear": {
+      "doses": 3,
+      "secondaryId": 231,
+      "reagentPouch": {
+        "potionsPerHour": 2600,
+        "typicalSeconds": 31,
+        "interactionsPerHour": 100
+      }
+    }
+  },
+  {
+    "id": "making-super-restores",
+    "name": "Making Super Restores",
+    "skill": "Herblore",
+    "level": 63,
+    "afk": {
+      "typicalSeconds": 17,
+      "interactionsPerHour": 179,
+      "bankingComplexity": "Low"
+    },
+    "xp": {
+      "perHour": 356250
+    },
+    "inputs": [
+      {
+        "name": "Snapdragon potion (unf)",
+        "id": 3004,
+        "amountPerHour": 2500
+      },
+      {
+        "name": "Red spiders' eggs",
+        "id": 223,
+        "amountPerHour": 2500
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Super restore(4)",
+        "id": 3024,
+        "amountPerHour": 1875
+      }
+    ],
+    "requirements": [],
+    "potionGear": {
+      "doses": 3,
+      "secondaryId": 223,
+      "reagentPouch": {
+        "potionsPerHour": 2600,
+        "typicalSeconds": 31,
+        "interactionsPerHour": 100
+      }
+    }
+  },
+  {
+    "id": "making-extended-anti-venom-plus",
+    "name": "Making Extended Anti-Venom+",
+    "skill": "Herblore",
+    "level": 94,
+    "afk": {
+      "typicalSeconds": 49,
+      "interactionsPerHour": 68,
+      "bankingComplexity": "Low"
+    },
+    "xp": {
+      "perHour": 146640
+    },
+    "inputs": [
+      {
+        "name": "Anti-venom+(4)",
+        "id": 12913,
+        "amountPerHour": 1833
+      },
+      {
+        "name": "Araxyte venom sac",
+        "id": 29784,
+        "amountPerHour": 7332
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Extended anti-venom+(4)",
+        "id": 29824,
+        "amountPerHour": 1833
+      }
+    ],
+    "requirements": [],
+    "potionGear": {
+      "doses": 4,
+      "secondaryId": 29784
+    }
+  },
+  {
+    "id": "making-extended-stamina-potions",
+    "name": "Making Extended Stamina Potions",
+    "skill": "Herblore",
+    "level": 85,
+    "afk": {
+      "typicalSeconds": 32,
+      "interactionsPerHour": 93,
+      "bankingComplexity": "Low"
+    },
+    "xp": {
+      "perHour": 275000
+    },
+    "inputs": [
+      {
+        "name": "Stamina potion(4)",
+        "id": 12625,
+        "amountPerHour": 2500
+      },
+      {
+        "name": "Marlin scales",
+        "id": 32362,
+        "amountPerHour": 10000
+      }
+    ],
+    "outputs": [
+      {
+        "name": "Extended stamina potion(4)",
+        "id": 31638,
+        "amountPerHour": 2500
+      }
+    ],
+    "requirements": [],
+    "potionGear": {
+      "doses": 4,
+      "secondaryId": 32362
+    }
   }
 ]

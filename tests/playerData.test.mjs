@@ -4,6 +4,7 @@ import methods from '../src/data/methods.json' with { type: 'json' };
 import { meetsSkillRequirements, normalizeRsn, isValidRsn, readPlayerResponse, readSavedPlayer, skillNames } from '../src/player/profile.ts';
 import { createPlayerTransport, PlayerLookupError } from '../src/player/playerTransport.ts';
 import { createPlayerData } from '../src/player/playerData.ts';
+import { resolveMethod } from '../src/calculations/gear.ts';
 
 const now = Date.parse('2026-11-16T12:00:00Z');
 const response = (username = 'test player', skills = { smithing: { level: 35, rank: -1 } }) => ({
@@ -18,7 +19,8 @@ const deferred = () => {
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
 };
-const method = id => methods.find(method => method.id === id);
+const withVariants = methods.flatMap(entry => [entry, ...(entry.variants ?? []).map(variant => resolveMethod(entry, variant.gear))]);
+const method = id => withVariants.find(method => method.id === id);
 
 test('RSNs normalize underscores and surrounding whitespace and reject invalid names', () => {
   assert.equal(normalizeRsn('  Test_Player  '), 'Test Player');
