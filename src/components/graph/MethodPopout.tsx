@@ -93,7 +93,7 @@ export default function MethodPopout({ result, index, count, onNext, left, top, 
             type="button"
             onClick={onNext}
             aria-label="Next method at this point"
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md bg-surface-hover px-2.5 text-xs font-medium text-accent hover:bg-app focus-visible:outline-2 focus-visible:outline-accent"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md bg-surface-hover px-2.5 text-xs font-medium text-accent select-none hover:bg-app focus-visible:outline-2 focus-visible:outline-accent"
           >
             Next <ChevronRight aria-hidden="true" size={15} />
           </button>
@@ -125,7 +125,7 @@ export default function MethodPopout({ result, index, count, onNext, left, top, 
       </div>
       {result.itemPrices.length > 0 && (
         <details className="mt-3 border-t border-border-main pt-2 text-xs">
-          <summary className="cursor-pointer rounded font-medium text-accent focus-visible:outline-2 focus-visible:outline-accent">Economics & GE limits</summary>
+          <summary className="cursor-pointer rounded font-medium text-accent select-none focus-visible:outline-2 focus-visible:outline-accent">Economics & GE limits</summary>
           <ul className="mt-1 divide-y divide-border-sub">
             {result.itemPrices.map(item => (
               <li key={`${item.isInput}-${item.id}${item.alch ? '-alch' : ''}`} className="py-1.5">

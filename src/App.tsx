@@ -154,7 +154,7 @@ function App() {
           </div>
         </header>
 
-        <div role="tablist" aria-label="AFK guide" className="flex gap-5 sm:gap-6 border-b border-border-main pb-2">
+        <div role="tablist" aria-label="AFK guide" className="flex gap-5 sm:gap-6 border-b border-border-main pb-2 select-none">
           {tabs.map(({ id, label }, index) => (
             <button
               key={id}
@@ -187,7 +187,7 @@ function App() {
         </div>
 
         {activeTab !== 'info' && (
-          <section aria-label="Method filters" className="bg-surface border border-border-main p-2 sm:p-2.5 rounded-lg flex flex-wrap items-center gap-2 z-10 relative">
+          <section aria-label="Method filters" className="bg-surface border border-border-main p-2 sm:p-2.5 rounded-lg flex flex-wrap items-center gap-2 z-10 relative select-none">
             <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto">
               <div className="relative min-w-0">
                 <button

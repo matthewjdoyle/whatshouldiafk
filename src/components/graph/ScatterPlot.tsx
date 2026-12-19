@@ -118,7 +118,7 @@ export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Pr
       className="relative h-[640px] sm:h-[800px]"
     >
       {ready && (
-        <svg width={width} height={height} aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <svg width={width} height={height} aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
           {xScale.ticks.map(tick => (
             <g key={tick} transform={`translate(${x(tick)} 0)`}>
               <line y1={top} y2={bottom} className={tick === 0 && xAxis.usesPrices ? 'stroke-current text-muted' : 'stroke-border-main'} />
@@ -166,7 +166,7 @@ export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Pr
         );
       })}
       {activeSpot && !selected && (
-        <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden select-none">
           <div
             data-scatter-preview=""
             style={{ left: previewLeft, top: previewTop, width: previewWidth, height: previewHeight }}

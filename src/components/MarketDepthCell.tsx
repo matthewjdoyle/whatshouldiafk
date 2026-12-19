@@ -94,7 +94,7 @@ export const MarketDepthHeader: React.FC<{ onSort: () => void; children: React.R
   return (
     <th
       ref={triggerRef}
-      className="p-4 font-medium cursor-pointer hover:text-accent"
+      className="p-4 font-medium cursor-pointer hover:text-accent select-none"
       onClick={onSort}
       onMouseEnter={open}
       onMouseLeave={close}

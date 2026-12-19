@@ -120,7 +120,7 @@ export default function MethodGraph({ results, priceLoading, emptyResultsMessage
           </p>
         </div>
 
-        <div className="mt-4 flex shrink-0 flex-wrap items-start gap-3 md:mt-0">
+        <div className="mt-4 flex shrink-0 flex-wrap items-start gap-3 md:mt-0 select-none">
           <div>
             <div id="chart-type-label" className="mb-1 text-xs font-medium text-sub">Chart type</div>
             <div role="group" aria-labelledby="chart-type-label" className={segmentGroup}>
@@ -218,7 +218,7 @@ export default function MethodGraph({ results, priceLoading, emptyResultsMessage
         )}
         {!waitingForPrices && omitted.length > 0 && (
           <details className="w-full rounded-md border border-border-main bg-app px-2.5 py-1.5">
-            <summary className="cursor-pointer rounded py-0.5 font-medium text-accent focus-visible:outline-2 focus-visible:outline-accent">
+            <summary className="cursor-pointer rounded py-0.5 font-medium text-accent select-none focus-visible:outline-2 focus-visible:outline-accent">
               {omitted.length} {omitted.length === 1 ? 'method' : 'methods'} omitted
             </summary>
             <ul className="custom-scrollbar mt-1 max-h-48 divide-y divide-border-sub overflow-y-auto">

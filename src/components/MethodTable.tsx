@@ -351,7 +351,7 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
     <div className="relative isolate min-w-0 max-w-full">
       <div ref={viewportRef} onScroll={handleScroll} className="method-table-scroll-viewport bg-surface rounded-lg border border-border-main overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent" role="region" aria-label="AFK methods table" tabIndex={0}>
         <table ref={tableRef} className="w-full text-left text-sm whitespace-nowrap [&_th]:px-3 [&_td]:px-3">
-          <thead className="bg-app text-sub border-b border-border-main">
+          <thead className="bg-app text-sub border-b border-border-main select-none">
             <tr>
               <th scope="col" className="sticky left-0 z-10 w-14 min-w-14 bg-app shadow-[1px_0_0_var(--theme-border-main)]">
                 <span className="sr-only">Method icon</span>

@@ -77,7 +77,7 @@ export default function RankedBars({ points, metricId, logarithmic, orientation,
       ref={plotRef}
       role="group"
       aria-label={`${horizontal ? 'Horizontal' : 'Vertical'} bar chart ranked by ${axisLabel}`}
-      className="relative"
+      className="relative select-none"
       style={{ height }}
     >
       {width > 0 && (

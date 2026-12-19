@@ -74,7 +74,7 @@ export default function PlayerLookup({ player }: { player: ReturnType<typeof use
         <section id="player-levels-popout" aria-label="Player levels" className="osrs-skills rounded-lg overflow-hidden border border-border-main">
           {profile && <>
             <p className="truncate px-1 pb-1 text-center text-base" title={profile.displayName}>{profile.displayName}</p>
-            <dl className="grid grid-cols-3 gap-px">
+            <dl className="grid grid-cols-3 gap-px select-none">
               {skillOrder.map(skill => {
                 const level = profile.levels[skill];
                 return <div key={skill} data-skill={skill} className="osrs-skill rounded border border-border-main" title={`${skill}: ${level ?? 'Unknown'}`}>
