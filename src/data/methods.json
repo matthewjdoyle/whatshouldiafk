@@ -1,7 +1,7 @@
 [
   {
     "id": "cannonballs",
-    "name": "Cannonballs (Standard)",
+    "name": "Cannonballs",
     "iconUrl": "https://static.runelite.net/cache/item/icon/4.png",
     "skill": "Smithing",
     "level": 35,
@@ -29,39 +29,35 @@
     ],
     "requirements": [
       "Dwarf Cannon"
-    ]
-  },
-  {
-    "id": "cannonballs-double",
-    "name": "Cannonballs (Double Ammo)",
-    "iconUrl": "https://static.runelite.net/cache/item/icon/27012.png",
-    "skill": "Smithing",
-    "level": 35,
-    "afk": {
-      "typicalSeconds": 80,
-      "interactionsPerHour": 44,
-      "bankingComplexity": "Low"
-    },
-    "xp": {
-      "perHour": 27648
-    },
-    "inputs": [
-      {
-        "name": "Steel bar",
-        "id": 2353,
-        "amountPerHour": 1080
-      }
     ],
-    "outputs": [
+    "variants": [
       {
-        "name": "Steel cannonball",
-        "id": 2,
-        "amountPerHour": 4320
+        "gear": [
+          "double-ammo-mould"
+        ],
+        "afk": {
+          "typicalSeconds": 80,
+          "interactionsPerHour": 44,
+          "bankingComplexity": "Low"
+        },
+        "xp": {
+          "perHour": 27648
+        },
+        "inputs": [
+          {
+            "name": "Steel bar",
+            "id": 2353,
+            "amountPerHour": 1080
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Steel cannonball",
+            "id": 2,
+            "amountPerHour": 4320
+          }
+        ]
       }
-    ],
-    "requirements": [
-      "Dwarf Cannon",
-      "Sleeping Giants"
     ]
   },
   {
@@ -93,7 +89,20 @@
     ],
     "requirements": [
       "The Tourist Trap"
-    ]
+    ],
+    "gearModel": {
+      "trip": {
+        "capacity": 27,
+        "gatherPerHour": 1200,
+        "interactionsPerTrip": 1,
+        "itemIds": [
+          2353
+        ],
+        "gear": [
+          "smiths-uniform"
+        ]
+      }
+    }
   },
   {
     "id": "mithril-dart-tips",
@@ -124,7 +133,20 @@
     ],
     "requirements": [
       "The Tourist Trap"
-    ]
+    ],
+    "gearModel": {
+      "trip": {
+        "capacity": 27,
+        "gatherPerHour": 1200,
+        "interactionsPerTrip": 1,
+        "itemIds": [
+          2359
+        ],
+        "gear": [
+          "smiths-uniform"
+        ]
+      }
+    }
   },
   {
     "id": "adamant-dart-tips",
@@ -155,7 +177,20 @@
     ],
     "requirements": [
       "The Tourist Trap"
-    ]
+    ],
+    "gearModel": {
+      "trip": {
+        "capacity": 27,
+        "gatherPerHour": 1200,
+        "interactionsPerTrip": 1,
+        "itemIds": [
+          2361
+        ],
+        "gear": [
+          "smiths-uniform"
+        ]
+      }
+    }
   },
   {
     "id": "rune-dart-tips",
@@ -186,7 +221,20 @@
     ],
     "requirements": [
       "The Tourist Trap"
-    ]
+    ],
+    "gearModel": {
+      "trip": {
+        "capacity": 27,
+        "gatherPerHour": 1200,
+        "interactionsPerTrip": 1,
+        "itemIds": [
+          2363
+        ],
+        "gear": [
+          "smiths-uniform"
+        ]
+      }
+    }
   },
   {
     "id": "karambwans",
@@ -214,8 +262,6 @@
     ],
     "variants": [
       {
-        "id": "karambwans-fish-barrel",
-        "name": "Karambwans (Fish Barrel)",
         "gear": [
           "fish-barrel"
         ],
@@ -275,8 +321,6 @@
     ],
     "variants": [
       {
-        "id": "dark-crabs-fish-barrel",
-        "name": "Dark crabs (Fish Barrel)",
         "gear": [
           "fish-barrel"
         ],
@@ -439,8 +483,6 @@
     ],
     "variants": [
       {
-        "id": "cave-eels-fish-barrel",
-        "name": "Cave eels (Fish Barrel)",
         "gear": [
           "fish-barrel"
         ],
@@ -518,8 +560,6 @@
     "requirements": [],
     "variants": [
       {
-        "id": "lobsters-fish-barrel",
-        "name": "Lobsters (Fish Barrel)",
         "gear": [
           "fish-barrel"
         ],
@@ -568,35 +608,36 @@
       }
     ],
     "requirements": [],
-    "variants": [
-      {
-        "id": "tuna-swordfish-fish-barrel",
-        "name": "Tuna & Swordfish (Fish Barrel)",
-        "gear": [
-          "fish-barrel"
+    "gearModel": {
+      "trip": {
+        "capacity": 27,
+        "bankSeconds": 23.1,
+        "interactionsPerTrip": 2.4,
+        "itemIds": [
+          371,
+          359
         ],
-        "afk": {
-          "typicalSeconds": 110,
-          "interactionsPerHour": 33,
-          "bankingComplexity": "Low"
-        },
-        "xp": {
-          "perHour": 37400
-        },
-        "outputs": [
+        "itemXp": [
+          100,
+          80
+        ],
+        "catchCharts": [
           {
-            "name": "Raw swordfish",
-            "id": 371,
-            "amountPerHour": 190
+            "low": 4,
+            "high": 48
           },
           {
-            "name": "Raw tuna",
-            "id": 359,
-            "amountPerHour": 230
+            "low": 8,
+            "high": 64
           }
+        ],
+        "gear": [
+          "fish-barrel",
+          "dragon-harpoon",
+          "crystal-harpoon"
         ]
       }
-    ]
+    }
   },
   {
     "id": "sharks",
@@ -620,30 +661,30 @@
       }
     ],
     "requirements": [],
-    "variants": [
-      {
-        "id": "sharks-fish-barrel",
-        "name": "Sharks (Fish Barrel)",
-        "gear": [
-          "fish-barrel"
+    "gearModel": {
+      "trip": {
+        "capacity": 27,
+        "bankSeconds": 55.4,
+        "interactionsPerTrip": 3,
+        "itemIds": [
+          383
         ],
-        "afk": {
-          "typicalSeconds": 210,
-          "interactionsPerHour": 17,
-          "bankingComplexity": "Low"
-        },
-        "xp": {
-          "perHour": 14850
-        },
-        "outputs": [
+        "itemXp": [
+          110
+        ],
+        "catchCharts": [
           {
-            "name": "Raw shark",
-            "id": 383,
-            "amountPerHour": 135
+            "low": 3,
+            "high": 40
           }
+        ],
+        "gear": [
+          "fish-barrel",
+          "dragon-harpoon",
+          "crystal-harpoon"
         ]
       }
-    ]
+    }
   },
   {
     "id": "fly-fishing",
@@ -680,8 +721,6 @@
     "requirements": [],
     "variants": [
       {
-        "id": "fly-fishing-fish-barrel",
-        "name": "Fly Fishing (Trout & Salmon, Fish Barrel)",
         "gear": [
           "fish-barrel"
         ],
@@ -747,8 +786,6 @@
     ],
     "variants": [
       {
-        "id": "barbarian-fishing-fish-barrel",
-        "name": "Barbarian Fishing (Fish Barrel)",
         "gear": [
           "fish-barrel"
         ],
@@ -790,7 +827,10 @@
     "requirements": [
       "Fishing Contest",
       "Full angler's outfit"
-    ]
+    ],
+    "gearModel": {
+      "outfit": false
+    }
   },
   {
     "id": "amethyst",
@@ -813,7 +853,15 @@
         "amountPerHour": 91
       }
     ],
-    "requirements": []
+    "requirements": [],
+    "gearModel": {
+      "crystalMining": {
+        "capacity": 28,
+        "moveSeconds": 1.2,
+        "bankSeconds": 12.9,
+        "interactionsPerTrip": 1
+      }
+    }
   },
   {
     "id": "shooting-stars",
@@ -859,7 +907,20 @@
         "amountPerHour": 170
       }
     ],
-    "requirements": []
+    "requirements": [],
+    "gearModel": {
+      "trip": {
+        "capacity": 28,
+        "bankSeconds": 16.2,
+        "interactionsPerTrip": 1,
+        "itemIds": [
+          19669
+        ],
+        "gear": [
+          "log-basket"
+        ]
+      }
+    }
   },
   {
     "id": "magic-trees",
@@ -882,7 +943,20 @@
         "amountPerHour": 120
       }
     ],
-    "requirements": []
+    "requirements": [],
+    "gearModel": {
+      "trip": {
+        "capacity": 28,
+        "bankSeconds": 10.6,
+        "interactionsPerTrip": 1,
+        "itemIds": [
+          1513
+        ],
+        "gear": [
+          "log-basket"
+        ]
+      }
+    }
   },
   {
     "id": "yew-trees",
@@ -905,7 +979,20 @@
         "amountPerHour": 220
       }
     ],
-    "requirements": []
+    "requirements": [],
+    "gearModel": {
+      "trip": {
+        "capacity": 28,
+        "bankSeconds": 10.6,
+        "interactionsPerTrip": 1,
+        "itemIds": [
+          1515
+        ],
+        "gear": [
+          "log-basket"
+        ]
+      }
+    }
   },
   {
     "id": "plank-make-mahogany",
@@ -952,7 +1039,10 @@
     "requirements": [
       "Dream Mentor"
     ],
-    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff.",
+    "gearModel": {
+      "natureSave": true
+    },
+    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff (or a Tome of Earth with Bryophyta's staff).",
     "source": {
       "label": "OSRS Wiki: Plank Make",
       "url": "https://oldschool.runescape.wiki/w/Plank_Make"
@@ -1008,7 +1098,10 @@
     "requirements": [
       "Dream Mentor"
     ],
-    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff.",
+    "gearModel": {
+      "natureSave": true
+    },
+    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff (or a Tome of Earth with Bryophyta's staff).",
     "source": {
       "label": "OSRS Wiki: Plank Make",
       "url": "https://oldschool.runescape.wiki/w/Plank_Make"
@@ -1059,7 +1152,10 @@
     "requirements": [
       "Dream Mentor"
     ],
-    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff.",
+    "gearModel": {
+      "natureSave": true
+    },
+    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff (or a Tome of Earth with Bryophyta's staff).",
     "source": {
       "label": "OSRS Wiki: Plank Make",
       "url": "https://oldschool.runescape.wiki/w/Plank_Make"
@@ -1115,7 +1211,10 @@
     "requirements": [
       "Dream Mentor"
     ],
-    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff.",
+    "gearModel": {
+      "natureSave": true
+    },
+    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff (or a Tome of Earth with Bryophyta's staff).",
     "source": {
       "label": "OSRS Wiki: Plank Make",
       "url": "https://oldschool.runescape.wiki/w/Plank_Make"
@@ -1166,7 +1265,10 @@
     "requirements": [
       "Dream Mentor"
     ],
-    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff.",
+    "gearModel": {
+      "natureSave": true
+    },
+    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff (or a Tome of Earth with Bryophyta's staff).",
     "source": {
       "label": "OSRS Wiki: Plank Make",
       "url": "https://oldschool.runescape.wiki/w/Plank_Make"
@@ -1222,7 +1324,10 @@
     "requirements": [
       "Dream Mentor"
     ],
-    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff.",
+    "gearModel": {
+      "natureSave": true
+    },
+    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff (or a Tome of Earth with Bryophyta's staff).",
     "source": {
       "label": "OSRS Wiki: Plank Make",
       "url": "https://oldschool.runescape.wiki/w/Plank_Make"
@@ -1273,7 +1378,10 @@
     "requirements": [
       "Dream Mentor"
     ],
-    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff.",
+    "gearModel": {
+      "natureSave": true
+    },
+    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff (or a Tome of Earth with Bryophyta's staff).",
     "source": {
       "label": "OSRS Wiki: Plank Make",
       "url": "https://oldschool.runescape.wiki/w/Plank_Make"
@@ -1329,7 +1437,10 @@
     "requirements": [
       "Dream Mentor"
     ],
-    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff.",
+    "gearModel": {
+      "natureSave": true
+    },
+    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff (or a Tome of Earth with Bryophyta's staff).",
     "source": {
       "label": "OSRS Wiki: Plank Make",
       "url": "https://oldschool.runescape.wiki/w/Plank_Make"
@@ -1416,7 +1527,7 @@
       "bankingComplexity": "Low"
     },
     "xp": {
-      "perHour": 250000
+      "perHour": 273000
     },
     "inputs": [
       {
@@ -1432,9 +1543,20 @@
         "amountPerHour": 1300
       }
     ],
-    "requirements": [
-      "Cooking gauntlets (recommended)"
-    ]
+    "requirements": [],
+    "gearModel": {
+      "burn": {
+        "location": "Range",
+        "chart": {
+          "low": 1,
+          "high": 232
+        },
+        "gauntlets": {
+          "low": 15,
+          "high": 270
+        }
+      }
+    }
   },
   {
     "id": "cooking-karambwans",
@@ -1465,7 +1587,16 @@
     ],
     "requirements": [
       "Tai Bwo Wannai Trio"
-    ]
+    ],
+    "gearModel": {
+      "burn": {
+        "location": "Range",
+        "chart": {
+          "low": 70,
+          "high": 255
+        }
+      }
+    }
   },
   {
     "id": "cooking-anglerfish",
@@ -1494,9 +1625,20 @@
         "amountPerHour": 1300
       }
     ],
-    "requirements": [
-      "Cooking gauntlets (recommended)"
-    ]
+    "requirements": [],
+    "gearModel": {
+      "burn": {
+        "location": "Range",
+        "chart": {
+          "low": 1,
+          "high": 220
+        },
+        "gauntlets": {
+          "low": 12,
+          "high": 260
+        }
+      }
+    }
   },
   {
     "id": "cooking-manta-rays",
@@ -1509,7 +1651,7 @@
       "bankingComplexity": "Low"
     },
     "xp": {
-      "perHour": 281000
+      "perHour": 281190
     },
     "inputs": [
       {
@@ -1525,9 +1667,16 @@
         "amountPerHour": 1300
       }
     ],
-    "requirements": [
-      "Cooking gauntlets (recommended)"
-    ]
+    "requirements": [],
+    "gearModel": {
+      "burn": {
+        "location": "Range",
+        "chart": {
+          "low": 1,
+          "high": 222
+        }
+      }
+    }
   },
   {
     "id": "maple-log-campfire",
@@ -1681,7 +1830,7 @@
       "bankingComplexity": "Low"
     },
     "xp": {
-      "perHour": 90000
+      "perHour": 36000
     },
     "inputs": [
       {
@@ -1697,8 +1846,16 @@
         "amountPerHour": 1600
       }
     ],
-    "requirements": [
-      "Goldsmith gauntlets"
+    "requirements": [],
+    "variants": [
+      {
+        "gear": [
+          "goldsmith-gauntlets"
+        ],
+        "xp": {
+          "perHour": 89920
+        }
+      }
     ]
   },
   {
@@ -2517,7 +2674,20 @@
     ],
     "requirements": [
       "The Great Conch"
-    ]
+    ],
+    "gearModel": {
+      "trip": {
+        "capacity": 28,
+        "bankSeconds": 10.7,
+        "interactionsPerTrip": 1,
+        "itemIds": [
+          32904
+        ],
+        "gear": [
+          "log-basket"
+        ]
+      }
+    }
   },
   {
     "id": "ironwood-trees",

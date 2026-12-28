@@ -63,7 +63,7 @@ npx tauri dev
 
 ### Verification
 
-Run `npm test`, `npm run lint`, and `npm run build` before shipping changes. Run `npm run test:browser` after the build to smoke-test the table, graph, and Info tab in Chromium with stubbed GE responses. The [state machine inventory](docs/state-machines.md) maps the workflows and their owners.
+Run `npm test`, `npm run lint`, and `npm run build` before shipping changes. Run `npm run test:browser` after the build to smoke-test the table, graph, and Info tab in Chromium with stubbed GE responses. The [state machine inventory](docs/state-machines.md) maps the workflows and their owners, and [Gear](docs/gear.md) explains every Gear Owned option, its formula and its sources.
 
 ### Building for Production
 
@@ -86,7 +86,9 @@ The app uses a data-driven approach. You don't need to write any Rust or React c
 
 Simply open `src/data/methods.json` and add a new JSON block following the existing structure. As long as you provide accurate `id` numbers for inputs and outputs (obtainable from the OSRS Wiki), the application will automatically pull their live prices and rank the method alongside the others upon reload. Optional `notes` (plain text explaining setup or calculation assumptions) and `source` (`{ "label": "...", "url": "https://..." }`) fields appear on the method's note popover, Economics breakdown, and Graph detail panels.
 
-If a method has a better version that needs extra gear, such as a Fish barrel, add it to that method's `variants` list instead of adding a new row. Each variant needs an `id`, a `name`, and the `gear` it uses (the IDs in `gearOptions` in `src/calculations/gear.ts`). Any of `level`, `afk`, `xp`, `inputs`, `outputs`, or `requirements` that a variant sets replaces the base value, and anything it leaves out comes from the base method. List variants from weakest to strongest. Each row shows the last variant allowed by the player's "Gear Owned" selection and, with the RSN level filter on, their levels.
+If a method has a better version that needs extra gear, such as a Fish barrel, add it to that method's `variants` list instead of adding a new row. Each variant needs the `gear` it uses (the IDs in `gearOptions` in `src/calculations/gear.ts`). It keeps the row's name and ID; an asterisk after the name lists the gear in use. Any of `level`, `afk`, `xp`, `inputs`, `outputs`, or `requirements` that a variant sets replaces the base value, and anything it leaves out comes from the base method. Put quests and diaries that the gear needs in its `requirements` in `gearOptions`, which the Gear Owned list shows, not in the variant. List variants from weakest to strongest. Each row shows the last variant allowed by the player's "Gear Owned" selection and, with the RSN level filter on, their levels.
+
+Gear that combines with other gear is calculated from a `gearModel` block instead of written out per combination: `trip` for bank-trip gear (Fish barrel, harpoons, Log basket, Smiths' uniform), `crystalMining` for amethyst, `burn` for cooking, and `natureSave` for Bryophyta's staff. Skill outfits apply to every row of their skill unless the block sets `"outfit": false`. [docs/gear.md](docs/gear.md) explains each model and where its numbers come from. Update it whenever gear data changes.
 
 Herblore potions use a `potionGear` block instead, and the app calculates every combination of amulet, Prescription goggles, and Reagent pouch. Put the potion base first in `inputs` and give the rates without any gear. Set `doses` to the doses per potion made (the amulets only add a dose below 4), `secondaryId` to the input the goggles save, and `reagentPouch` to the potions per hour and AFK timing with the pouch. Leave out `reagentPouch` when the pouch doesn't help, as with stackable secondaries.
 

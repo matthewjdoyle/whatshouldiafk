@@ -19,8 +19,8 @@ const deferred = () => {
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
 };
-const withVariants = methods.flatMap(entry => [entry, ...(entry.variants ?? []).map(variant => resolveMethod(entry, variant.gear))]);
-const method = id => withVariants.find(method => method.id === id);
+const method = id => methods.find(method => method.id === id);
+const barrelSetup = id => resolveMethod(method(id), ['fish-barrel']);
 
 test('RSNs normalize underscores and surrounding whitespace and reject invalid names', () => {
   assert.equal(normalizeRsn('  Test_Player  '), 'Test Player');
@@ -64,10 +64,10 @@ test('eligibility checks exact primary and secondary boundaries without parsing 
   assert.equal(meetsSkillRequirements(method('sacred-eels'), { Fishing: 87, Cooking: 71 }), false);
   assert.equal(meetsSkillRequirements(method('sacred-eels'), { Fishing: 87, Cooking: 72 }), true);
   assert.equal(meetsSkillRequirements(method('sacred-eels'), { Fishing: 99 }), true);
-  for (const id of ['barbarian-fishing', 'barbarian-fishing-fish-barrel']) {
-    assert.equal(meetsSkillRequirements(method(id), { Fishing: 70, Agility: 45, Strength: 44 }), false);
-    assert.equal(meetsSkillRequirements(method(id), { Fishing: 70, Agility: 44, Strength: 45 }), false);
-    assert.equal(meetsSkillRequirements(method(id), { Fishing: 70, Agility: 45, Strength: 45 }), true);
+  for (const setup of [method('barbarian-fishing'), barrelSetup('barbarian-fishing')]) {
+    assert.equal(meetsSkillRequirements(setup, { Fishing: 70, Agility: 45, Strength: 44 }), false);
+    assert.equal(meetsSkillRequirements(setup, { Fishing: 70, Agility: 44, Strength: 45 }), false);
+    assert.equal(meetsSkillRequirements(setup, { Fishing: 70, Agility: 45, Strength: 45 }), true);
   }
   for (const [id, levels] of [
     ['ironwood-trees', { Woodcutting: 80, Sailing: 72 }],

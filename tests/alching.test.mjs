@@ -66,8 +66,6 @@ test('location entries apply only to their methods, including resolved variants'
   const cannonball = 31914;
   assert.equal(getAlchItem(cannonball, { id: 'merchant-shipwrecks' })?.reason, 'location');
   assert.equal(getAlchItem(cannonball, { id: 'rune-cannonballs' }), undefined);
-  assert.equal(getAlchItem(cannonball, { id: 'merchant-shipwrecks-upgraded', baseId: 'merchant-shipwrecks' })?.reason, 'location');
-  assert.equal(getAlchItem(cannonball, { id: 'merchant-shipwrecks', baseId: 'rune-cannonballs' }), undefined, 'The base row decides');
   // Below-GE items apply wherever they appear.
   assert.ok(getAlchItem(31979, { id: 'ironwood-repair-kits' }));
   assert.ok(getAlchItem(31979, { id: 'merchant-shipwrecks' }));
@@ -78,11 +76,11 @@ test('location entries apply only to their methods, including resolved variants'
   assert.ok(salvage.itemPrices.some(item => item.id === 31916 && !item.alch), 'Dragon cannonballs are still sold');
   assert.equal(salvage.itemPrices.find(item => item.id === natureRune.id).amountPerHour, find('merchant-shipwrecks').outputs.filter(output => alched.includes(output.id)).reduce((sum, output) => sum + output.amountPerHour, 0));
 
-  // Gear setups keep pointing at their row so scoped entries still match.
+  // Gear setups keep their row's ID, so scoped entries still match.
   const lobsters = find('lobsters');
-  assert.equal(resolveMethod(lobsters, ['fish-barrel']).baseId, 'lobsters');
-  assert.equal(resolveMethod(find('making-prayer-potions'), allGearIds).baseId, 'making-prayer-potions');
-  assert.equal(resolveMethod(lobsters, []).baseId, undefined);
+  assert.equal(resolveMethod(lobsters, ['fish-barrel']).id, 'lobsters');
+  assert.equal(resolveMethod(find('making-prayer-potions'), allGearIds).id, 'making-prayer-potions');
+  assert.equal(resolveMethod(find('merchant-shipwrecks'), allGearIds).id, 'merchant-shipwrecks');
 });
 
 test('market depth leaves out alched outputs', () => {

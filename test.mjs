@@ -4,14 +4,16 @@ import puppeteer from 'puppeteer';
 import methods from './src/data/methods.json' with { type: 'json' };
 import { meetsSkillRequirements, skillNames } from './src/player/profile.ts';
 import { createScale } from './src/components/graph/graphData.ts';
-import { allGearIds, resolveMethods } from './src/calculations/gear.ts';
+import { allGearIds, gearGroups, resolveMethods } from './src/calculations/gear.ts';
 
 const origin = 'http://afk.test';
 const dist = new URL('./dist/', import.meta.url);
-const cannonballs = 'Cannonballs (Standard)';
+const cannonballs = 'Cannonballs';
 const quote = { high: 1000, low: 1000 };
-// With the default of all gear owned, each row shows its strongest setup.
-const shownMethods = resolveMethods(methods, allGearIds);
+// The run starts with everything but the Double ammo mould ticked, so the standard cannonball row
+// stays in view. Each row shows its strongest setup for that gear.
+const startGear = allGearIds.filter(id => id !== 'double-ammo-mould');
+const shownMethods = resolveMethods(methods, startGear);
 const allPrices = Object.fromEntries([...methods, ...methods.flatMap(method => method.variants ?? [])].flatMap(method =>
   [...method.inputs ?? [], ...method.outputs ?? []].map(item => [item.id, quote]),
 ));
@@ -53,6 +55,7 @@ try {
     localStorage.setItem('afk-showGeLimitColumn', 'true');
     localStorage.setItem('afk-showGpXpColumn', 'true');
     localStorage.setItem('afk-graph', JSON.stringify({ type: 'scatter', x: 'xp', y: 'afk' }));
+    localStorage.setItem('afk-ownedGear', JSON.stringify({ version: 2, notOwned: ['double-ammo-mould'] }));
   });
   const errors = [];
   page.on('pageerror', error => errors.push(error));
@@ -466,7 +469,7 @@ try {
   });
   await page.click('#graph-panel details summary');
   await waitForText('#graph-panel details', 'Missing GE price for Steel bar');
-  assert.match(await page.$eval('#graph-panel details', node => node.textContent), /Cannonballs \(Standard\)/);
+  assert.match(await page.$eval('#graph-panel details', node => node.textContent), /Cannonballs/);
   assert.equal(await page.$$eval(marker, (nodes, name) => nodes.some(node => node.getAttribute('aria-label').includes(name)), cannonballs), false);
 
   await page.click('#methods-tab');
@@ -571,6 +574,8 @@ try {
   assert.match(await page.$eval('[data-economics-popout="gemstone-crab"]', node => node.innerText), /Gem table[\s\S]*top 16 damage dealers/);
   await page.keyboard.press('Escape');
   await page.waitForSelector('[data-economics-popout="gemstone-crab"]', { hidden: true });
+  assert.equal((await row('Infernal eels')).Economics, 'Average Eel Loot', 'Outfits preserve special economics breakdowns');
+  assert.equal((await row('Motherlode Mine (Upper Level)')).Economics, 'Average Pay-dirt Loot', 'Outfits preserve special economics breakdowns');
   await page.click('button[aria-label="Notes for Moonlight Antler Bolts"]');
   await page.waitForSelector('[data-method-notes="moonlight-antler-bolts"]', { visible: true });
   assert.match(await page.$eval('[data-method-notes="moonlight-antler-bolts"]', node => node.innerText), /1,800 antlers\/hr/);
@@ -641,7 +646,7 @@ try {
   assert.match(await page.$eval('#high-alch-toggle', node => node.closest('label').title), /needs 55 Magic\. Test Player has 50/);
   assert.equal(await page.evaluate(() => localStorage.getItem('afk-highAlch')), 'true');
   assert.equal(await page.$eval('#player-skill-filter', node => node.closest('section').getAttribute('aria-label')), 'Method filters');
-  const expected = resolveMethods(methods, allGearIds, playerLevels);
+  const expected = resolveMethods(methods, startGear, playerLevels);
   assert.ok(expected.every(method => meetsSkillRequirements(method, playerLevels)));
   const visible = await tableNames();
   assert.equal(visible.length, expected.length);
@@ -702,23 +707,76 @@ try {
   await page.click('::-p-aria(Clear Filter)');
   await page.click('#skill-filter');
 
-  // Owned gear swaps each row to its best available setup without adding rows.
-  assert.equal(await page.$eval('#gear-filter-value', node => node.textContent), 'All');
-  assert.ok((await tableNames()).some(name => name.includes('Lobsters (Fish Barrel)')));
-  assert.ok((await tableNames()).some(name => name.includes("Making Prayer Potions (Alchemist's + Goggles + Reagent Pouch)")));
+  // Owned gear swaps each row to its best available setup without adding rows. Rows keep their
+  // IDs and names; the gear in use shows in data-method-gear and as an asterisk after the name.
+  const gearCount = owned => `${owned} of ${allGearIds.length}`;
+  const tableIds = () => page.$$eval('#methods-panel tbody tr[data-method-id]', rows => rows.map(row => row.dataset.methodId));
+  const tableGear = () => page.$$eval('#methods-panel tbody tr[data-method-id]', rows =>
+    Object.fromEntries(rows.map(row => [row.dataset.methodId, row.dataset.methodGear ?? ''])));
+  const waitForGear = (id, gear) => page.waitForSelector(gear
+    ? `#methods-panel tbody tr[data-method-id="${id}"][data-method-gear="${gear}"]`
+    : `#methods-panel tbody tr[data-method-id="${id}"]:not([data-method-gear])`);
+  assert.equal(await page.$eval('#gear-filter-value', node => node.textContent), gearCount(allGearIds.length - 1));
+  const allGear = await tableGear();
+  assert.equal(allGear.lobsters, 'fish-barrel anglers-outfit');
+  assert.equal(allGear['making-prayer-potions'], 'alchemists-amulet prescription-goggles reagent-pouch');
+  assert.equal(allGear.sharks, 'fish-barrel crystal-harpoon anglers-outfit');
+  assert.equal(allGear['infernal-eels'], 'anglers-outfit');
+  // Gear never changes a row's ID, so special economics rows keep their breakdown.
+  assert.match(await page.$eval('#methods-panel tbody tr[data-method-id="infernal-eels"]', node => node.innerText), /Average Eel Loot/);
+  const rowNames = new Set(methods.map(method => method.name));
+  assert.ok((await tableNames()).every(text => rowNames.has(text.split('\n')[0].replace(/\*$/, '').trim())), 'Names leave the gear out');
+  // Crystal shards are priced in whole gp, and fish are priced each rather than per shard.
+  assert.doesNotMatch(await page.$eval('#methods-panel tbody tr[data-method-id="sharks"]', node => node.innerText), /\dx Raw shark|\d\.\d+ gp/);
+  // The asterisk lists the gear behind the row's numbers.
+  const sharksMark = '#methods-panel tbody tr[data-method-id="sharks"] [data-column="method"] button[aria-label^="Uses "]';
+  assert.equal(await page.$eval(sharksMark, node => node.getAttribute('aria-label')), "Uses Fish barrel, Crystal harpoon, Angler's outfit");
+  await page.hover(sharksMark);
+  await page.waitForSelector('[role="tooltip"]');
+  assert.match(await page.$eval('[role="tooltip"]', node => node.innerText), /Rates use your ticked gear[\s\S]*Fish barrel[\s\S]*Crystal harpoon[\s\S]*Angler's outfit/);
+  await page.mouse.move(0, 0);
+  assert.equal(await page.$('#methods-panel tbody tr[data-method-id="string-jewellery-gold"] [data-column="method"] button[aria-label^="Uses "]'), null, 'No asterisk without gear');
   await page.click('#gear-filter');
+  // The list is grouped by skill, with its own count.
+  assert.deepEqual(await page.$$eval('#gear-filter-options legend', nodes => nodes.map(node => node.textContent)), [...gearGroups]);
+  await waitForText('#gear-filter-options', `${gearCount(allGearIds.length - 1)} owned`);
   await page.click('::-p-aria(Fish barrel)');
   await page.click('::-p-aria(Reagent pouch)');
-  await waitForText('#gear-filter-value', '3 of 5');
+  await waitForText('#gear-filter-value', gearCount(allGearIds.length - 3));
   const gearNames = await tableNames();
   assert.equal(gearNames.length, expected.length);
-  assert.ok(!gearNames.some(name => name.includes('Fish Barrel')));
-  assert.ok(gearNames.some(name => name.includes("Making Prayer Potions (Alchemist's + Goggles)")));
+  const gearRows = await tableGear();
+  assert.ok(!Object.values(gearRows).some(gear => gear.includes('fish-barrel')));
+  assert.equal(gearRows['making-prayer-potions'], 'alchemists-amulet prescription-goggles');
+  assert.equal(gearRows.sharks, 'crystal-harpoon anglers-outfit');
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('afk-ownedGear'))),
-    ['amulet-of-chemistry', 'alchemists-amulet', 'prescription-goggles']);
+    { version: 2, notOwned: ['fish-barrel', 'double-ammo-mould', 'reagent-pouch'] });
   await page.click('::-p-aria(Fish barrel)');
   await page.click('::-p-aria(Reagent pouch)');
+  await page.click('::-p-aria(Double ammo mould)');
   await waitForText('#gear-filter-value', 'All');
+  await waitForGear('cannonballs', 'double-ammo-mould');
+  assert.equal((await tableNames()).length, expected.length);
+  await page.click('::-p-aria(Untick all)');
+  await waitForText('#gear-filter-value', 'None');
+  await waitForGear('sharks', null);
+  assert.ok(Object.values(await tableGear()).every(gear => gear === ''), 'With no gear every row is its base method');
+  const baseIds = new Set(methods.map(method => method.id));
+  assert.ok((await tableIds()).every(id => baseIds.has(id)));
+  await page.click('::-p-aria(Tick all)');
+  await waitForText('#gear-filter-value', 'All');
+  await page.click('::-p-aria(Double ammo mould)');
+  await waitForText('#gear-filter-value', gearCount(allGearIds.length - 1));
+  await waitForGear('cannonballs', null);
+  // On a phone the list fits the screen and scrolls.
+  await page.setViewport({ width: 375, height: 700 });
+  const gearPanel = await page.$eval('#gear-filter-options', node => {
+    const rect = node.getBoundingClientRect();
+    return { left: rect.left, right: rect.right, height: rect.height, scrolls: node.scrollHeight > node.clientHeight, overflowY: getComputedStyle(node).overflowY };
+  });
+  assert.ok(gearPanel.left >= 0 && gearPanel.right <= 375 && gearPanel.height <= 700, `Gear list fits a phone screen: ${JSON.stringify(gearPanel)}`);
+  assert.ok(gearPanel.scrolls && gearPanel.overflowY === 'auto', 'The gear list scrolls on a phone');
+  await page.setViewport({ width: 1280, height: 900 });
   await page.click('#gear-filter');
   await page.waitForSelector('#gear-filter-options', { hidden: true });
 

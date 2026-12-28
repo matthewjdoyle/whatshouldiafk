@@ -1,4 +1,5 @@
 import type { SkillName } from '../player/profile.ts';
+import type { GearId } from './gear.ts';
 import { getMarketDepth, type MarketDepth, type Volumes } from './marketDepth.ts';
 import { getAlchItem, natureRune } from './alching.ts';
 import { describeExchange, untradeableItems, valueUntradeable } from './conversions.ts';
@@ -33,12 +34,15 @@ export interface Method {
   outputs: ItemRate[];
   requirements: string[];
   additionalSkillRequirements?: Partial<Record<SkillName, number>>;
-  /** The methods.json row a gear setup was resolved from. Absent when it is that row. */
-  baseId?: string;
   /** Setup assumptions and calculation notes shown next to this method's numbers. */
   notes?: string;
   /** Optional reference link backing this method's rates. */
   source?: MethodSource;
+  /**
+   * The gear a resolved row's numbers assume, hand-written variant first. Absent when none is used.
+   * Gear never changes `id`, which stays the methods.json row's ID.
+   */
+  gear?: GearId[];
 }
 
 export interface ItemPrice {

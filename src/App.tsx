@@ -5,7 +5,7 @@ import { usePlayerData } from './hooks/usePlayerData';
 import PlayerLookup from './components/PlayerLookup';
 import { calculateMethod, hasConfirmedProfit } from './calculations/profit';
 import { canHighAlch, highAlchemyLevel, highAlchStorageKey } from './calculations/alching';
-import { allGearIds, gearOptions, ownedGearStorageKey, readOwnedGear, resolveMethods, type GearId, type MethodDefinition } from './calculations/gear';
+import { allGearIds, defaultGearIds, gearGroups, gearOptions, ownedGearStorageKey, readOwnedGear, resolveMethods, storeOwnedGear, type GearId, type MethodDefinition } from './calculations/gear';
 import methodsData from './data/methods.json';
 import MethodTable from './components/MethodTable';
 import MethodGraph from './components/graph/MethodGraph';
@@ -43,8 +43,10 @@ function App() {
   const [selectedSkills, setSelectedSkills] = useLocalStorage<string[]>('afk-selectedSkills', []);
   const [highAlch, setHighAlch] = useLocalStorage<boolean>(highAlchStorageKey, false);
   const [isSkillSelectorOpen, setIsSkillSelectorOpen] = useState(false);
-  const [storedGear, setOwnedGear] = useLocalStorage<GearId[]>(ownedGearStorageKey, allGearIds);
+  // The saved value lists unticked gear, so options added later start ticked.
+  const [storedGear, setStoredGear] = useLocalStorage<unknown>(ownedGearStorageKey, storeOwnedGear(defaultGearIds));
   const ownedGear = readOwnedGear(storedGear);
+  const setOwnedGear = (owned: GearId[]) => setStoredGear(storeOwnedGear(owned));
   const [isGearSelectorOpen, setIsGearSelectorOpen] = useState(false);
   
   // Columns
@@ -255,25 +257,54 @@ function App() {
                 {isGearSelectorOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setIsGearSelectorOpen(false)} />
-                    <fieldset id="gear-filter-options" className="absolute top-full mt-2 right-0 sm:right-auto sm:left-0 bg-surface border border-border-main rounded-lg shadow-xl p-3 z-20 w-56 space-y-2">
-                      <legend className="sr-only">Gear owned</legend>
-                      {gearOptions.map(({ id, name, itemId }) => (
-                        <label key={id} className="flex items-center gap-2 text-sm cursor-pointer text-main">
-                          <input
-                            type="checkbox"
-                            checked={ownedGear.includes(id)}
-                            onChange={e => setOwnedGear(e.target.checked ? [...ownedGear, id] : ownedGear.filter(owned => owned !== id))}
-                            className={checkbox}
-                          />
-                          <img
-                            src={`https://static.runelite.net/cache/item/icon/${itemId}.png`}
-                            alt=""
-                            className={`osrs-icon w-6 h-6 object-contain transition-opacity ${ownedGear.includes(id) ? '' : 'opacity-50'}`}
-                          />
-                          <span>{name}</span>
-                        </label>
-                      ))}
-                    </fieldset>
+                    <div
+                      id="gear-filter-options"
+                      role="group"
+                      aria-label="Gear owned"
+                      className="absolute top-full mt-2 right-0 sm:right-auto sm:left-0 z-20 w-[min(20rem,calc(100vw-2rem))] sm:w-[34rem] max-h-[min(70vh,36rem)] overflow-y-auto overscroll-contain bg-surface border border-border-main rounded-lg shadow-xl p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-border-main text-xs">
+                        <span className="text-muted">{ownedGear.length} of {allGearIds.length} owned</span>
+                        <span className="flex gap-3">
+                          <button type="button" onClick={() => setOwnedGear(allGearIds)} className="text-accent hover:underline cursor-pointer">Tick all</button>
+                          <button type="button" onClick={() => setOwnedGear([])} className="text-accent hover:underline cursor-pointer">Untick all</button>
+                        </span>
+                      </div>
+                      <div className="sm:columns-2 sm:gap-5">
+                        {gearGroups.map(group => (
+                          <fieldset key={group} className="break-inside-avoid pb-3">
+                            <legend className="text-xs font-semibold uppercase tracking-wide text-muted pb-1">{group}</legend>
+                            <div className="space-y-1.5">
+                              {gearOptions.filter(option => option.group === group).map(option => {
+                                const owned = ownedGear.includes(option.id);
+                                const needs = 'requirements' in option ? `Needs ${option.requirements.join(', ')}` : undefined;
+                                const hint = ['hint' in option ? option.hint : undefined, needs].filter(Boolean).join('. ') || undefined;
+                                return (
+                                  <label key={option.id} className="flex items-center gap-2 text-sm cursor-pointer text-main">
+                                    <input
+                                      type="checkbox"
+                                      checked={owned}
+                                      aria-describedby={hint ? `gear-hint-${option.id}` : undefined}
+                                      onChange={e => setOwnedGear(e.target.checked ? [...ownedGear, option.id] : ownedGear.filter(id => id !== option.id))}
+                                      className={checkbox}
+                                    />
+                                    <img
+                                      src={`https://static.runelite.net/cache/item/icon/${option.itemId}.png`}
+                                      alt=""
+                                      className={`osrs-icon w-6 h-6 shrink-0 object-contain transition-opacity ${owned ? '' : 'opacity-50'}`}
+                                    />
+                                    <span className="min-w-0 leading-tight">
+                                      <span>{option.name}</span>
+                                      {hint && <span id={`gear-hint-${option.id}`} aria-hidden="true" className="block text-xs text-muted">{hint}</span>}
+                                    </span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                          </fieldset>
+                        ))}
+                      </div>
+                    </div>
                   </>
                 )}
               </div>
@@ -458,10 +489,25 @@ function App() {
               <h3 className="text-lg font-semibold text-accent">How does the Gear Owned filter work?</h3>
               <p>
                 Some methods have a faster or more AFK version that needs extra gear, like a Fish barrel or a Reagent pouch.
-                Tick the gear you own under Gear Owned (the equipment tab icon) and each method shows the best version you can use, with the setup in its name.
-                Everything is ticked by default. Herblore potions use every ticked item that helps, and pick the
-                Alchemist's amulet over the Amulet of chemistry when you have both. Untick the Amulet of chemistry
-                if you'd rather not spend them.
+                Tick the gear you own under Gear Owned (the equipment tab icon) and each method shows the best version you can use with it.
+                Any quest or diary an item needs is shown under it in the list, not in the method's requirements.
+                Everything starts ticked except the Crystal harpoon, because its crystal shards can cost more than the extra fish are worth.
+                Anything you've unticked stays unticked.
+              </p>
+              <p>
+                The app works out each combination from the gear's effect. A Fish barrel or Log basket adds 27 items to each bank trip.
+                A Dragon or Crystal harpoon raises the catch chance by 20% or 35%, and the extra fish still have to be banked.
+                The Smiths' uniform makes each dart tip action 4 ticks instead of 5. Expert mining gloves and Varrock armour 4 help on amethyst,
+                and the Goldsmith gauntlets raise each gold bar from 22.5 to 56.2 XP. A full Angler's, Lumberjack, Prospector, Pyromancer or
+                Carpenter's outfit adds 2.5% XP in its own skill. Bryophyta's staff saves 1 in 15 nature runes on Plank Make, but only with a
+                Tome of Earth to replace the earth staff. A row uses a ticked item when it adds output or XP or saves supplies,
+                even if that lowers profit, so untick anything you'd rather not use. With the RSN level filter on, items above your level are skipped.
+              </p>
+              <p>
+                Cooking rows assume a normal range, not the Hosidius range or a Cooking cape, and burnt food gives no XP or GP. The chance to burn
+                comes from your Cooking level when the RSN level filter is on, and from level 99 otherwise. Cooking gauntlets lower the burn chance for sharks and anglerfish only.
+                Herblore potions use every ticked item that helps, and pick the Alchemist's amulet over the Amulet of chemistry when you have both.
+                Untick the Amulet of chemistry if you'd rather not spend them.
               </p>
             </div>
             

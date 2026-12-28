@@ -2,12 +2,14 @@ import React, { useState, useRef, useLayoutEffect, useCallback, useId } from 're
 import { createPortal } from 'react-dom';
 import type { Method, MethodResult, PricedItem } from '../calculations/profit';
 import { formatGp, getGpPerXp } from '../calculations/profit';
+import { untradeableItems } from '../calculations/conversions';
 import { ArrowUp, ArrowDown, Info } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { describeAlchedPrice, formatAfk, formatItemPrice, getMethodIconUrl, highAlchIconUrl, openExternalUrl } from './methodPresentation';
 import { useInteractivePopout } from './useHoverPopout';
 import { MethodNotesContent } from './MethodNotes';
 import MarketDepthCell, { MarketDepthHeader } from './MarketDepthCell';
+import GearMark from './GearMark';
 
 const AlchIcon: React.FC = () => (
   <>
@@ -107,7 +109,8 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
   const special = getSpecialEconomics(result.method.id);
 
   if (!special) {
-    const baseInput = result.method.inputs.length > 0 ? result.method.inputs[0] : null;
+    // Amounts are shown per unit of the main ingredient. Crystal shards only recharge a tool, so they don't count.
+    const baseInput = result.method.inputs.find(input => !untradeableItems.has(input.id)) ?? null;
 
     return (
       <>
@@ -118,7 +121,7 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
           if (baseInput && ip.amountPerHour > 0 && baseInput.amountPerHour > 0) {
             let ratio = ip.amountPerHour / baseInput.amountPerHour;
 
-            if (result.method.id === 'cannonballs-double') {
+            if (result.method.gear?.includes('double-ammo-mould')) {
               if (ip.id === 2) ratio = 8; // 8x cannonballs
               if (ip.id === 2353) ratio = 2; // 2x bars per action
             }
@@ -451,7 +454,7 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
                 const iconUrl = getMethodIconUrl(method);
 
                 return (
-                  <tr key={method.id} className="group hover:bg-surface-hover transition-colors">
+                  <tr key={method.id} data-method-id={method.id} data-method-gear={method.gear?.join(' ')} className="group hover:bg-surface-hover transition-colors">
                     <td title={method.name} className="sticky left-0 z-10 w-14 min-w-14 bg-surface p-4 shadow-[1px_0_0_var(--theme-border-main)] group-hover:bg-surface-hover transition-colors">
                       {iconUrl && (
                         <img
@@ -465,6 +468,7 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
                       <div className="w-48 min-w-0 [overflow-wrap:anywhere]">
                         <div className="font-medium text-main">
                           {method.name}
+                          <GearMark gear={method.gear} />
                           {(method.notes || method.source) && <MethodNoteButton method={method} />}
                         </div>
                         <div className="text-xs text-muted mt-0.5">{method.requirements.join(', ')}</div>

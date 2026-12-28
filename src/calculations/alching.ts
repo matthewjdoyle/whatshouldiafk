@@ -62,10 +62,10 @@ export const alchItems: ReadonlyMap<number, AlchItem> = new Map<number, AlchItem
 ]);
 
 /** The alch entry for an output of this method, if the High alch option should apply to it. */
-export function getAlchItem(itemId: number, method: Pick<Method, 'id' | 'baseId'>): AlchItem | undefined {
+export function getAlchItem(itemId: number, method: Pick<Method, 'id'>): AlchItem | undefined {
   const item = alchItems.get(itemId);
   if (!item) return undefined;
-  return !item.methods || item.methods.includes(method.baseId ?? method.id) ? item : undefined;
+  return !item.methods || item.methods.includes(method.id) ? item : undefined;
 }
 
 /** Unknown Magic levels do not block alching, matching the RSN level filter. */

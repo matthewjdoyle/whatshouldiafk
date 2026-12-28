@@ -7,11 +7,12 @@
 // This tells you how many hours of the method per day the market could be absorbing
 // if this method were the item's only source. It is an upper bound, not a player count.
 //
-// Usage: node scripts/volume-smell-test.mjs [--all] [--json out.json]
+// Usage: node --experimental-strip-types scripts/volume-smell-test.mjs [--all] [--json out.json]
 //   --all   list every tradeable output, not just each method's signature output
 //   --json  also write the rows to a JSON file
 
 import { readFile, writeFile } from 'node:fs/promises';
+import { allGearIds, resolveMethod } from '../src/calculations/gear.ts';
 
 const userAgent = 'osrs-afk-optimiser/1.0.0 (contact: github.com/matthewjdoyle)';
 const wikiBase = 'https://prices.runescape.wiki/api/v1/osrs';
@@ -30,14 +31,12 @@ async function getJson(url) {
 
 const methods = JSON.parse(await readFile(new URL('../src/data/methods.json', import.meta.url), 'utf8'));
 
-// The fastest variant's output rate, so the range covers base gear and best gear.
+// The output rate with every gear option owned, so the range covers base gear and best gear.
+// Null when gear doesn't change the rate.
 function bestVariantRate(method, itemId) {
-  let best = null;
-  for (const variant of method.variants ?? []) {
-    const output = (variant.outputs ?? []).find(o => o.id === itemId);
-    if (output && (best === null || output.amountPerHour > best)) best = output.amountPerHour;
-  }
-  return best;
+  const best = resolveMethod(method, allGearIds)?.outputs.find(o => o.id === itemId)?.amountPerHour;
+  const base = resolveMethod(method, [])?.outputs.find(o => o.id === itemId)?.amountPerHour;
+  return best !== undefined && best !== base ? best : null;
 }
 
 const [wiki24h, mapping] = await Promise.all([
