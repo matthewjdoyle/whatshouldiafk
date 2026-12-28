@@ -1,11 +1,12 @@
-import React, { useState, useRef, useLayoutEffect, useCallback } from 'react';
+import React, { useState, useRef, useLayoutEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
-import type { MethodResult, PricedItem } from '../calculations/profit';
+import type { Method, MethodResult, PricedItem } from '../calculations/profit';
 import { formatGp, getGpPerXp } from '../calculations/profit';
-import { ArrowUp, ArrowDown } from 'lucide-react';
+import { ArrowUp, ArrowDown, Info } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { describeAlchedPrice, formatAfk, getMethodIconUrl, highAlchIconUrl } from './methodPresentation';
-import { useHoverPopout } from './useHoverPopout';
+import { describeAlchedPrice, formatAfk, getMethodIconUrl, highAlchIconUrl, openExternalUrl } from './methodPresentation';
+import { useInteractivePopout } from './useHoverPopout';
+import { MethodNotesContent } from './MethodNotes';
 import MarketDepthCell, { MarketDepthHeader } from './MarketDepthCell';
 
 const AlchIcon: React.FC = () => (
@@ -21,12 +22,91 @@ function describeAlchItem(item: PricedItem): string {
 
 const itemKey = (item: PricedItem) => `${item.isInput ? 'in' : 'out'}-${item.id}${item.alch ? '-alch' : ''}`;
 
+interface SpecialEconomicsConfig {
+  triggerLabel: string;
+  tableTitle: string;
+  actionsPerHour: number;
+  volumeText: string;
+  mode: 'loot' | 'cost';
+}
+
+function getSpecialEconomics(id: string): SpecialEconomicsConfig | null {
+  switch (id) {
+    case 'gemstone-crab':
+      return { triggerLabel: 'Average Gem Loot', tableTitle: 'Gem table', actionsPerHour: 18, volumeText: '18 gem rolls / hr', mode: 'loot' };
+    case 'infernal-eels':
+      return { triggerLabel: 'Average Eel Loot', tableTitle: 'Eel table', actionsPerHour: 315, volumeText: '315 eels smashed / hr', mode: 'loot' };
+    case 'motherlode-mine-upper':
+      return { triggerLabel: 'Average Pay-dirt Loot', tableTitle: 'Pay-dirt table', actionsPerHour: 600, volumeText: '600 pay-dirts cleaned / hr', mode: 'loot' };
+    case 'merchant-shipwrecks':
+      return { triggerLabel: 'Average Salvage Loot', tableTitle: 'Salvage table', actionsPerHour: 280, volumeText: '280 salvage sorted / hr', mode: 'loot' };
+    case 'fremennik-shipwrecks':
+      return { triggerLabel: 'Average Salvage Loot', tableTitle: 'Salvage table', actionsPerHour: 310, volumeText: '310 salvage sorted / hr', mode: 'loot' };
+    case 'mercenary-shipwrecks':
+      return { triggerLabel: 'Average Salvage Loot', tableTitle: 'Salvage table', actionsPerHour: 315, volumeText: '315 salvage sorted / hr', mode: 'loot' };
+    default:
+      if (id.startsWith('plank-make-')) {
+        return { triggerLabel: 'Cost Breakdown', tableTitle: 'Cost Breakdown', actionsPerHour: 960, volumeText: '960 casts / hr', mode: 'cost' };
+      }
+      return null;
+  }
+}
+
+const MethodNoteButton: React.FC<{ method: Method }> = ({ method }) => {
+  const { isOpen, triggerRef, popoutRef, openHover, scheduleCloseHover, togglePinned, style, above, maxHeight } = useInteractivePopout<HTMLButtonElement>(320);
+  const popoutId = useId();
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={`Notes for ${method.name}`}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? popoutId : undefined}
+        onPointerEnter={event => { if (event.pointerType !== 'touch') openHover(); }}
+        onPointerLeave={scheduleCloseHover}
+        onClick={togglePinned}
+        className="inline-flex items-center justify-center align-middle ml-1.5 p-0.5 rounded text-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-accent cursor-pointer bg-transparent border-none"
+      >
+        <Info aria-hidden="true" className="w-3.5 h-3.5" />
+      </button>
+
+      {isOpen && createPortal(
+        <div
+          style={style}
+          className={above ? 'pb-2' : 'pt-2'}
+          onPointerEnter={event => { if (event.pointerType !== 'touch') openHover(); }}
+          onPointerLeave={scheduleCloseHover}
+        >
+          <div
+            ref={popoutRef}
+            id={popoutId}
+            tabIndex={-1}
+            role="region"
+            aria-label={`Notes for ${method.name}`}
+            data-method-notes={method.id}
+            style={{ maxHeight }}
+            className="custom-scrollbar w-full overflow-y-auto overscroll-contain p-3 bg-surface border border-border-main rounded shadow-xl whitespace-normal outline-none"
+          >
+            <div className="mb-1.5 pb-1 border-b border-border-main text-xs font-medium text-main">
+              Method notes
+            </div>
+            <MethodNotesContent notes={method.notes} source={method.source} />
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+};
+
 const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
-  const { isOpen, triggerRef, open, scheduleClose, style } = useHoverPopout<HTMLDivElement>(288);
+  const { isOpen, triggerRef, popoutRef, openHover, scheduleCloseHover, togglePinned, style, above, maxHeight } = useInteractivePopout<HTMLButtonElement>(320);
+  const popoutId = useId();
+  const special = getSpecialEconomics(result.method.id);
 
-  const isSpecialEconomics = ['gemstone-crab', 'infernal-eels', 'motherlode-mine-upper', 'mercenary-shipwrecks', 'merchant-shipwrecks', 'fremennik-shipwrecks'].includes(result.method.id) || result.method.id.includes('plank-make');
-
-  if (!isSpecialEconomics) {
+  if (!special) {
     const baseInput = result.method.inputs.length > 0 ? result.method.inputs[0] : null;
 
     return (
@@ -54,15 +134,10 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
             <div key={itemKey(ip)} className="flex justify-between items-center w-40">
               <button
                 type="button"
-                onClick={async (e) => {
+                onClick={(e) => {
                   e.preventDefault();
                   const url = `https://secure.runescape.com/m=itemdb_oldschool/${encodeURIComponent(ip.name).replace(/%20/g, '+')}/viewitem?obj=${ip.id}`;
-                  try {
-                    const { open } = await import('@tauri-apps/plugin-shell');
-                    await open(url);
-                  } catch {
-                    window.open(url, '_blank', 'noopener,noreferrer');
-                  }
+                  void openExternalUrl(url);
                 }}
                 className={`text-left cursor-pointer bg-transparent border-none p-0 ${ip.isInput ? 'text-loss-dim' : 'text-profit-dim'} hover:underline truncate mr-2`}
               >
@@ -79,72 +154,57 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
     );
   }
 
+  const isCostMode = special.mode === 'cost';
+  const hourlyValue = isCostMode ? result.profitPerHour : result.revenuePerHour;
+  const perAction = hourlyValue === null ? null : Math.floor(hourlyValue / special.actionsPerHour);
+  const valueColor = perAction === null ? 'text-muted' : perAction < 0 ? 'text-loss' : 'text-profit';
+
   return (
-    <div 
-      className="flex items-center w-40 relative" 
-      ref={triggerRef}
-      onMouseEnter={open}
-      onMouseLeave={scheduleClose}
-    >
+    <div className="flex items-center w-40 relative">
       <button
+        ref={triggerRef}
         type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          let faqId = '';
-          if (result.method.id === 'gemstone-crab') faqId = 'crab-profit';
-          if (result.method.id === 'infernal-eels') faqId = 'eel-profit';
-          if (result.method.id === 'motherlode-mine-upper') faqId = 'mlm-profit';
-          if (result.method.id.includes('-shipwrecks')) faqId = 'salvage-profit';
-          if (result.method.id.includes('plank-make')) faqId = 'plank-make-profit';
-          if (faqId) {
-            window.dispatchEvent(new CustomEvent('open-faq', { detail: faqId }));
-          }
-        }}
-        className="text-left cursor-pointer hover:underline bg-transparent border-none p-0 text-profit-dim"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? popoutId : undefined}
+        onPointerEnter={event => { if (event.pointerType !== 'touch') openHover(); }}
+        onPointerLeave={scheduleCloseHover}
+        onClick={togglePinned}
+        className="text-left cursor-pointer hover:underline bg-transparent border-none p-0 text-profit-dim focus-visible:outline-2 focus-visible:outline-accent rounded"
       >
-        {result.method.id === 'gemstone-crab' && 'Average Gem Loot'}
-        {result.method.id === 'infernal-eels' && 'Average Eel Loot'}
-        {result.method.id === 'motherlode-mine-upper' && 'Average Pay-dirt Loot'}
-        {result.method.id.includes('-shipwrecks') && 'Average Salvage Loot'}
-        {result.method.id.includes('plank-make') && 'Cost Breakdown'}
+        {special.triggerLabel}
       </button>
       
       {isOpen && createPortal(
-        <div 
+        <div
           style={style}
-          className="pt-2"
-          onMouseEnter={open}
-          onMouseLeave={scheduleClose}
+          className={above ? 'pb-2' : 'pt-2'}
+          onPointerEnter={event => { if (event.pointerType !== 'touch') openHover(); }}
+          onPointerLeave={scheduleCloseHover}
         >
-          <div className="w-72 p-3 bg-surface border border-border-main rounded shadow-xl">
+          <div
+            ref={popoutRef}
+            id={popoutId}
+            tabIndex={-1}
+            role="region"
+            aria-label={`${special.tableTitle} for ${result.method.name}`}
+            data-economics-popout={result.method.id}
+            style={{ maxHeight }}
+            className="custom-scrollbar w-full overflow-y-auto overscroll-contain p-3 bg-surface border border-border-main rounded shadow-xl outline-none"
+          >
             <div className="mb-2 text-sm font-medium text-main border-b border-border-main pb-1 flex justify-between items-end">
-              <span>
-                {result.method.id === 'gemstone-crab' && 'Gem table'}
-                {result.method.id === 'infernal-eels' && 'Eel table'}
-                {result.method.id === 'motherlode-mine-upper' && 'Pay-dirt table'}
-                {result.method.id.includes('-shipwrecks') && 'Salvage table'}
-                {result.method.id.includes('plank-make') && 'Cost Breakdown'}
-              </span>
+              <span>{special.tableTitle}</span>
               <div className="flex gap-2 justify-end text-muted text-xs font-normal">
-                {!result.method.id.includes('plank-make') && <span className="w-12 text-right">Rate</span>}
-                <span className={result.method.id.includes('plank-make') ? "text-right" : "w-20 text-right"}>
-                  {result.method.id.includes('plank-make') ? "Value" : "Value (gp)"}
+                {!isCostMode && <span className="w-12 text-right">Rate</span>}
+                <span className={isCostMode ? 'text-right' : 'w-20 text-right'}>
+                  {isCostMode ? 'Value' : 'Value (gp)'}
                 </span>
               </div>
             </div>
-            <div className="space-y-1">
+            <div className="custom-scrollbar space-y-1 max-h-56 overflow-y-auto">
               {result.itemPrices.length > 0 ? result.itemPrices.map((ip) => {
-                let kph = 0;
-                if (result.method.id === 'merchant-shipwrecks') kph = 280;
-                else if (result.method.id === 'fremennik-shipwrecks') kph = 310;
-                else if (result.method.id === 'mercenary-shipwrecks') kph = 315;
-                else if (result.method.id === 'gemstone-crab') kph = 18;
-                else if (result.method.id === 'infernal-eels') kph = 315;
-                else if (result.method.id === 'motherlode-mine-upper') kph = 600;
-
                 let rateStr = '';
-                if (kph > 0 && ip.amountPerHour > 0) {
-                  const perKill = ip.amountPerHour / kph;
+                if (!isCostMode && special.actionsPerHour > 0 && ip.amountPerHour > 0) {
+                  const perKill = ip.amountPerHour / special.actionsPerHour;
                   if (perKill >= 1) {
                     rateStr = perKill.toFixed(2).replace(/\.00$/, '');
                   } else {
@@ -157,8 +217,8 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
                 let valStr = 'Unavailable';
                 if (ip.price !== null) {
                   valStr = ip.price.toLocaleString();
-                  if (result.method.id.includes('plank-make')) {
-                    valStr = `${(ip.amountPerHour / 960).toLocaleString()} x ${valStr} gp`;
+                  if (isCostMode) {
+                    valStr = `${(ip.amountPerHour / special.actionsPerHour).toLocaleString()} x ${valStr} gp`;
                   }
                 }
 
@@ -169,49 +229,32 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
                       <span className="truncate">{ip.name}</span>
                     </span>
                     <div className="flex items-center text-muted whitespace-nowrap gap-2 justify-end">
-                      {!result.method.id.includes('plank-make') && <span className="w-12 text-right">{rateStr}</span>}
-                      <span className={result.method.id.includes('plank-make') ? "text-right" : "w-20 text-right"}>{valStr}</span>
+                      {!isCostMode && <span className="w-12 text-right">{rateStr}</span>}
+                      <span className={isCostMode ? 'text-right' : 'w-20 text-right'}>{valStr}</span>
                     </div>
                   </div>
                 );
               }) : (
-                <div className="text-muted text-xs italic">See FAQ for dynamic rates.</div>
+                <div className="text-muted text-xs italic">No item breakdown available.</div>
               )}
             </div>
-            {(() => {
-              let volumeText = '';
-              let actionsPerHour = 0;
-              const isPlankMake = result.method.id.includes('plank-make');
-
-              if (result.method.id === 'merchant-shipwrecks') { volumeText = '280 salvage sorted / hr'; actionsPerHour = 280; }
-              else if (result.method.id === 'fremennik-shipwrecks') { volumeText = '310 salvage sorted / hr'; actionsPerHour = 310; }
-              else if (result.method.id === 'mercenary-shipwrecks') { volumeText = '315 salvage sorted / hr'; actionsPerHour = 315; }
-              else if (result.method.id === 'gemstone-crab') { volumeText = '18 gem rolls / hr'; actionsPerHour = 18; }
-              else if (result.method.id === 'infernal-eels') { volumeText = '315 eels smashed / hr'; actionsPerHour = 315; }
-              else if (result.method.id === 'motherlode-mine-upper') { volumeText = '600 pay-dirts cleaned / hr'; actionsPerHour = 600; }
-              else if (isPlankMake) { volumeText = '960 planks made / hr'; actionsPerHour = 960; }
-              
-              if (!volumeText) return null;
-
-              const hourlyValue = isPlankMake ? result.profitPerHour : result.revenuePerHour;
-              const perAction = hourlyValue === null ? null : Math.floor(hourlyValue / actionsPerHour);
-              const valueColor = perAction === null ? 'text-muted' : perAction < 0 ? 'text-loss' : 'text-profit';
-
-              return (
-                <div className="mt-2 pt-2 border-t border-border-main text-xs text-muted text-center flex flex-col items-center">
-                  <div>Estimated {volumeText}</div>
-                  <div className="mt-1.5 font-medium text-main">
-                    {isPlankMake ? 'Total profit / action: ' : 'Average value / roll: '}
-                    <span className={valueColor}>
-                      {perAction === null ? 'Unavailable' : `${perAction >= 0 ? '+' : ''}${perAction.toLocaleString()} gp`}
-                    </span>
-                  </div>
-                </div>
-              );
-            })()}
+            <div className="mt-2 pt-2 border-t border-border-main text-xs text-muted text-center flex flex-col items-center">
+              <div>Estimated {special.volumeText}</div>
+              <div className="mt-1.5 font-medium text-main">
+                {isCostMode ? 'Total profit / cast: ' : 'Average value / roll: '}
+                <span className={valueColor}>
+                  {perAction === null ? 'Unavailable' : `${perAction >= 0 ? '+' : ''}${perAction.toLocaleString()} gp`}
+                </span>
+              </div>
+            </div>
+            {(result.method.notes || result.method.source) && (
+              <div className="mt-2 pt-2 border-t border-border-main whitespace-normal">
+                <MethodNotesContent notes={result.method.notes} source={result.method.source} />
+              </div>
+            )}
           </div>
         </div>,
-        document.body
+        document.body,
       )}
     </div>
   );
@@ -420,7 +463,10 @@ const MethodTable: React.FC<Props> = ({ results, emptyResultsMessage, showAfkCol
                     </td>
                     <td data-column="method" className="p-4 whitespace-normal">
                       <div className="w-48 min-w-0 [overflow-wrap:anywhere]">
-                        <div className="font-medium text-main">{method.name}</div>
+                        <div className="font-medium text-main">
+                          {method.name}
+                          {(method.notes || method.source) && <MethodNoteButton method={method} />}
+                        </div>
                         <div className="text-xs text-muted mt-0.5">{method.requirements.join(', ')}</div>
                       </div>
                     </td>

@@ -384,23 +384,28 @@
       {
         "name": "Onyx bolt tips",
         "id": 9194,
-        "amountPerHour": 22
+        "amountPerHour": 18
       },
       {
         "name": "Lava scale shard",
         "id": 11994,
-        "amountPerHour": 300
+        "amountPerHour": 108
       },
       {
         "name": "Tokkul",
         "id": 6529,
-        "amountPerHour": 4000
+        "amountPerHour": 4437
       }
     ],
     "requirements": [
       "Fire Cape",
       "Oily rod"
-    ]
+    ],
+    "notes": "Expected hourly yield from catching roughly 315 eels/hr at 80 Fishing and smashing them with a hammer. Each eel gives 14–20 Tokkul (29/35), 1–5 lava scale shards (4/35) or an onyx bolt tip (2/35).",
+    "source": {
+      "label": "OSRS Wiki: Infernal eel",
+      "url": "https://oldschool.runescape.wiki/w/Infernal_eel"
+    }
   },
   {
     "id": "cave-eels",
@@ -946,7 +951,12 @@
     ],
     "requirements": [
       "Dream Mentor"
-    ]
+    ],
+    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff.",
+    "source": {
+      "label": "OSRS Wiki: Plank Make",
+      "url": "https://oldschool.runescape.wiki/w/Plank_Make"
+    }
   },
   {
     "id": "plank-make-mahogany-voucher",
@@ -997,7 +1007,12 @@
     ],
     "requirements": [
       "Dream Mentor"
-    ]
+    ],
+    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff.",
+    "source": {
+      "label": "OSRS Wiki: Plank Make",
+      "url": "https://oldschool.runescape.wiki/w/Plank_Make"
+    }
   },
   {
     "id": "plank-make-camphor",
@@ -1043,7 +1058,12 @@
     ],
     "requirements": [
       "Dream Mentor"
-    ]
+    ],
+    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff.",
+    "source": {
+      "label": "OSRS Wiki: Plank Make",
+      "url": "https://oldschool.runescape.wiki/w/Plank_Make"
+    }
   },
   {
     "id": "plank-make-camphor-voucher",
@@ -1094,7 +1114,12 @@
     ],
     "requirements": [
       "Dream Mentor"
-    ]
+    ],
+    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff.",
+    "source": {
+      "label": "OSRS Wiki: Plank Make",
+      "url": "https://oldschool.runescape.wiki/w/Plank_Make"
+    }
   },
   {
     "id": "plank-make-ironwood",
@@ -1140,7 +1165,12 @@
     ],
     "requirements": [
       "Dream Mentor"
-    ]
+    ],
+    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff.",
+    "source": {
+      "label": "OSRS Wiki: Plank Make",
+      "url": "https://oldschool.runescape.wiki/w/Plank_Make"
+    }
   },
   {
     "id": "plank-make-ironwood-voucher",
@@ -1191,7 +1221,12 @@
     ],
     "requirements": [
       "Dream Mentor"
-    ]
+    ],
+    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff.",
+    "source": {
+      "label": "OSRS Wiki: Plank Make",
+      "url": "https://oldschool.runescape.wiki/w/Plank_Make"
+    }
   },
   {
     "id": "plank-make-rosewood",
@@ -1237,7 +1272,12 @@
     ],
     "requirements": [
       "Dream Mentor"
-    ]
+    ],
+    "notes": "Assumes 960 auto-casts/hr, deducting live GE prices for logs and runes plus the spell's coin fee per cast. Earth runes are covered by an earth staff.",
+    "source": {
+      "label": "OSRS Wiki: Plank Make",
+      "url": "https://oldschool.runescape.wiki/w/Plank_Make"
+    }
   },
   {
     "id": "plank-make-rosewood-voucher",
@@ -1288,7 +1328,12 @@
     ],
     "requirements": [
       "Dream Mentor"
-    ]
+    ],
+    "notes": "Assumes 960 auto-casts/hr with one sawmill voucher per cast to double planks (1,920/hr), deducting live GE prices for logs, runes, vouchers and the coin fee. Earth runes are covered by an earth staff.",
+    "source": {
+      "label": "OSRS Wiki: Plank Make",
+      "url": "https://oldschool.runescape.wiki/w/Plank_Make"
+    }
   },
   {
     "id": "string-jewellery-gold",
@@ -1774,7 +1819,8 @@
     "requirements": [
       "Children of the Sun",
       "Twilight's Promise (recommended)"
-    ]
+    ],
+    "notes": "Expected hourly value from the OSRS Wiki gem drop table. The top 16 damage dealers mine the crab 3 times per kill; at 10 minutes per crab (6 kills/hr), that gives 18 gem rolls/hr."
   },
   {
     "id": "zeah-soul-runes",
@@ -1873,12 +1919,17 @@
       {
         "name": "Golden nugget",
         "id": 12011,
-        "amountPerHour": 16.4
+        "amountPerHour": 18.75
       }
     ],
     "requirements": [
       "100 golden nuggets"
-    ]
+    ],
+    "notes": "Expected hourly yield from mining and cleaning roughly 600 pay-dirt/hr using the ore distribution for ~85 Mining (including the flat 3.125% golden nugget rate).",
+    "source": {
+      "label": "OSRS Wiki: Motherlode Mine",
+      "url": "https://oldschool.runescape.wiki/w/Motherlode_Mine"
+    }
   },
   {
     "id": "cutting-rubies",
@@ -2229,7 +2280,8 @@
     "requirements": [
       "Sailing sloop",
       "Salvaging station"
-    ]
+    ],
+    "notes": "Expected hourly value from sorting roughly 280 opulent salvage/hr. Because raw salvage is untradeable, profit multiplies the hourly salvage rate by the OSRS Wiki drop rate and live GE price of each tradeable item."
   },
   {
     "id": "fremennik-shipwrecks",
@@ -2316,7 +2368,8 @@
     "requirements": [
       "Sailing sloop",
       "Salvaging station"
-    ]
+    ],
+    "notes": "Expected hourly value from sorting roughly 310 Fremennik salvage/hr. Because raw salvage is untradeable, profit multiplies the hourly salvage rate by the OSRS Wiki drop rate and live GE price of each tradeable item."
   },
   {
     "id": "mercenary-shipwrecks",
@@ -2438,7 +2491,8 @@
     "requirements": [
       "Sailing sloop",
       "Salvaging station"
-    ]
+    ],
+    "notes": "Expected hourly value from sorting roughly 315 martial salvage/hr. Because raw salvage is untradeable, profit multiplies the hourly salvage rate by the OSRS Wiki drop rate and live GE price of each tradeable item."
   },
   {
     "id": "camphor-trees",
@@ -2567,7 +2621,12 @@
       "The Blood Moon Rises",
       "90 Fletching",
       "Dragon axe"
-    ]
+    ],
+    "notes": "Includes gathering untradeable sap and processing it into arrows, using the Wiki's full-chain estimate of 16 buckets/hr (16 redwood logs, 1,680 feathers and 1,680 dragon arrows into 1,680 seeking dragon arrows). Listed XP/hr is Woodcutting XP; processing also gives about 2,240 Fletching XP/hr. Chopping with a dragon axe offers about 118s uninterrupted, followed by a 45s draining step (release any letvek in a bucket before chopping again). The 128 actions/hr estimate allows for gathering, processing and banking.",
+    "source": {
+      "label": "OSRS Wiki: Chopping the engorged bloodwood tree",
+      "url": "https://oldschool.runescape.wiki/w/Money_making_guide/Chopping_the_engorged_bloodwood_tree"
+    }
   },
   {
     "id": "moonlight-antler-bolts",
@@ -2596,7 +2655,12 @@
         "amountPerHour": 21600
       }
     ],
-    "requirements": []
+    "requirements": [],
+    "notes": "Assumes 1,800 antlers/hr with banking, producing 21,600 bolts and 21,780 Fletching XP. A batch of 27 antlers takes about 49s (~67 batches/hr).",
+    "source": {
+      "label": "OSRS Wiki: Fletching moonlight antler bolts",
+      "url": "https://oldschool.runescape.wiki/w/Money_making_guide/Fletching_moonlight_antler_bolts"
+    }
   },
   {
     "id": "auto-crushing-lava-scales",
@@ -2627,7 +2691,12 @@
     ],
     "requirements": [
       "Hard Wilderness Diary"
-    ]
+    ],
+    "notes": "Assumes 99 Herblore and the Hard Wilderness Diary, averaging about 8.961 shards per scale (1,800 scales/hr with banking, ~16,130 shards/hr, no XP). The 47s AFK window is for auto-crushing a batch of 27 scales; manually crushing is more intensive. Lower Herblore levels or no diary reduce the yield, so the listed profit does not apply to those setups.",
+    "source": {
+      "label": "OSRS Wiki: Lava scale shard yield table",
+      "url": "https://oldschool.runescape.wiki/w/Lava_scale_shard"
+    }
   },
   {
     "id": "wooden-repair-kits",
@@ -3330,6 +3399,11 @@
         "typicalSeconds": 31,
         "interactionsPerHour": 100
       }
+    },
+    "notes": "Follows the Wiki baseline of 2,500 potions/hr (14+14 batches, 17s AFK), or 2,600/hr (26 per trip, 31s AFK) with a Reagent pouch, valued as 4-dose potions. Prescription goggles save 10% of secondaries; Amulet of chemistry adds a 5% extra-dose chance (5 charges/amulet), and a charged Alchemist's amulet adds 15% (10 charges per Amulet of chemistry).",
+    "source": {
+      "label": "OSRS Wiki: Herblore training",
+      "url": "https://oldschool.runescape.wiki/w/Herblore_training"
     }
   },
   {
@@ -3373,6 +3447,11 @@
         "typicalSeconds": 31,
         "interactionsPerHour": 100
       }
+    },
+    "notes": "Follows the Wiki baseline of 2,500 potions/hr (14+14 batches, 17s AFK), or 2,600/hr (26 per trip, 31s AFK) with a Reagent pouch, valued as 4-dose potions. Prescription goggles save 10% of secondaries; Amulet of chemistry adds a 5% extra-dose chance (5 charges/amulet), and a charged Alchemist's amulet adds 15% (10 charges per Amulet of chemistry).",
+    "source": {
+      "label": "OSRS Wiki: Herblore training",
+      "url": "https://oldschool.runescape.wiki/w/Herblore_training"
     }
   },
   {
@@ -3411,6 +3490,11 @@
     "potionGear": {
       "doses": 4,
       "secondaryId": 29784
+    },
+    "notes": "Uses stackable Araxyte venom sacs to brew 27 4-dose potions per inventory (1,833/hr, 49s AFK) without decanting. Because 4-dose inputs are already at maximum vial capacity, Amulet of chemistry and Alchemist's amulet do not trigger; only Prescription goggles (saving 10% of sacs) apply.",
+    "source": {
+      "label": "OSRS Wiki: Herblore training",
+      "url": "https://oldschool.runescape.wiki/w/Herblore_training"
     }
   },
   {
@@ -3449,6 +3533,11 @@
     "potionGear": {
       "doses": 4,
       "secondaryId": 32362
+    },
+    "notes": "Uses stackable Marlin scales to brew 27 4-dose potions per inventory (2,500/hr, 32s AFK) without decanting. Because 4-dose inputs are already at maximum vial capacity, Amulet of chemistry and Alchemist's amulet do not trigger; only Prescription goggles (saving 10% of scales) apply.",
+    "source": {
+      "label": "OSRS Wiki: Herblore training",
+      "url": "https://oldschool.runescape.wiki/w/Herblore_training"
     }
   }
 ]

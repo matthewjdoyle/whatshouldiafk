@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, X } from 'lucide-react';
 import type { MethodResult } from '../../calculations/profit';
 import { formatAfk } from '../methodPresentation';
+import { MethodNotesContent } from '../MethodNotes';
 import { formatNumber, getMetric, getMetricValue, getProfitStatus } from './graphData';
 import GraphIcon from './GraphIcon';
 
@@ -56,6 +57,12 @@ function MethodStats({ result }: { result: MethodResult }) {
           <p className="text-sm text-sub">No additional requirements listed.</p>
         )}
       </section>
+      {(method.notes || method.source) && (
+        <section aria-label="Notes">
+          <h4 className="mb-1 text-sm font-semibold text-main">Notes</h4>
+          <MethodNotesContent notes={method.notes} source={method.source} size="sm" />
+        </section>
+      )}
     </div>
   );
 }

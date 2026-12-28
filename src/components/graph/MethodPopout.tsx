@@ -3,6 +3,7 @@ import type { RefObject } from 'react';
 import { ChevronRight, X } from 'lucide-react';
 import type { MethodResult } from '../../calculations/profit';
 import { formatAfk } from '../methodPresentation';
+import { MethodNotesContent } from '../MethodNotes';
 import { formatNumber, getMetric, getMetricValue } from './graphData';
 import GraphIcon from './GraphIcon';
 
@@ -123,6 +124,12 @@ export default function MethodPopout({ result, index, count, onNext, left, top, 
         <h4 className="font-semibold">Requirements</h4>
         <p className="mt-1 leading-relaxed text-sub">{method.requirements.join(', ') || 'No additional requirements listed.'}</p>
       </div>
+      {(method.notes || method.source) && (
+        <div className="mt-2 border-t border-border-sub pt-2 text-xs">
+          <h4 className="font-semibold">Notes</h4>
+          <MethodNotesContent notes={method.notes} source={method.source} className="mt-1" />
+        </div>
+      )}
       {result.itemPrices.length > 0 && (
         <details className="mt-3 border-t border-border-main pt-2 text-xs">
           <summary className="cursor-pointer rounded font-medium text-accent select-none focus-visible:outline-2 focus-visible:outline-accent">Economics & GE limits</summary>

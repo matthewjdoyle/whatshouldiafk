@@ -15,6 +15,11 @@ export interface MethodAfk {
   bankingComplexity: string;
 }
 
+export interface MethodSource {
+  label: string;
+  url: string;
+}
+
 export interface Method {
   id: string;
   name: string;
@@ -29,6 +34,10 @@ export interface Method {
   additionalSkillRequirements?: Partial<Record<SkillName, number>>;
   /** The methods.json row a gear setup was resolved from. Absent when it is that row. */
   baseId?: string;
+  /** Setup assumptions and calculation notes shown next to this method's numbers. */
+  notes?: string;
+  /** Optional reference link backing this method's rates. */
+  source?: MethodSource;
 }
 
 export interface ItemPrice {

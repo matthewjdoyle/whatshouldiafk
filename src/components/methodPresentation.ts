@@ -38,3 +38,12 @@ export function describeAlchedPrice(geNetPrice: number | null | undefined): stri
     ? 'High alch value. No GE price to compare.'
     : `High alch value. Sells for ${geNetPrice.toLocaleString()} gp on the GE after tax.`;
 }
+
+export async function openExternalUrl(url: string) {
+  try {
+    const { open } = await import('@tauri-apps/plugin-shell');
+    await open(url);
+  } catch {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}

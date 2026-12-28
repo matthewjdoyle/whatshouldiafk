@@ -1,4 +1,4 @@
-import type { ItemRate, Method, MethodAfk } from './profit.ts';
+import type { ItemRate, Method, MethodAfk, MethodSource } from './profit.ts';
 import { meetsSkillRequirements, type SkillLevels } from '../player/profile.ts';
 
 // itemId is the OSRS item shown as the gear's icon.
@@ -24,6 +24,8 @@ export interface MethodVariant {
   inputs?: ItemRate[];
   outputs?: ItemRate[];
   requirements?: string[];
+  notes?: string;
+  source?: MethodSource;
 }
 
 /**
@@ -65,6 +67,8 @@ function applyVariant(base: Method, variant: MethodVariant): Method {
     inputs: variant.inputs ?? base.inputs,
     outputs: variant.outputs ?? base.outputs,
     requirements: variant.requirements ?? base.requirements,
+    ...(variant.notes !== undefined ? { notes: variant.notes } : {}),
+    ...(variant.source !== undefined ? { source: variant.source } : {}),
   };
 }
 

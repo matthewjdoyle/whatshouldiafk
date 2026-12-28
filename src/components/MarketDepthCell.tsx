@@ -21,7 +21,7 @@ interface Props {
 }
 
 const MarketDepthCell: React.FC<Props> = ({ depth, available, alched = false }) => {
-  const { isOpen, triggerRef, open, scheduleClose, close, style } = useHoverPopout<HTMLButtonElement>(popoutWidth);
+  const { isOpen, triggerRef, open, scheduleClose, close, style, above } = useHoverPopout<HTMLButtonElement>(popoutWidth);
   const popoutId = useId();
 
   if (!depth) {
@@ -52,8 +52,8 @@ const MarketDepthCell: React.FC<Props> = ({ depth, available, alched = false }) 
       </button>
 
       {isOpen && createPortal(
-        <div style={style} className="pt-2" onMouseEnter={open} onMouseLeave={scheduleClose}>
-          <div id={popoutId} role="tooltip" className="w-80 p-3 bg-surface border border-border-main rounded shadow-xl text-xs whitespace-normal">
+        <div style={style} className={above ? 'pb-2' : 'pt-2'} onMouseEnter={open} onMouseLeave={scheduleClose}>
+          <div id={popoutId} role="tooltip" className="w-full p-3 bg-surface border border-border-main rounded shadow-xl text-xs whitespace-normal">
             <div className="mb-2 pb-1 border-b border-border-main flex justify-between items-end gap-2">
               <span className="text-sm font-medium text-main">Market depth</span>
               <span className="text-muted">1 hr of output vs 24h GE volume</span>
@@ -88,7 +88,7 @@ const MarketDepthCell: React.FC<Props> = ({ depth, available, alched = false }) 
 
 /** Sortable column heading with a short explanation on hover. */
 export const MarketDepthHeader: React.FC<{ onSort: () => void; children: React.ReactNode }> = ({ onSort, children }) => {
-  const { isOpen, triggerRef, open, close, style } = useHoverPopout<HTMLTableCellElement>(256);
+  const { isOpen, triggerRef, open, close, style, above } = useHoverPopout<HTMLTableCellElement>(256);
   const tooltipId = useId();
 
   return (
@@ -102,8 +102,8 @@ export const MarketDepthHeader: React.FC<{ onSort: () => void; children: React.R
     >
       {children}
       {isOpen && createPortal(
-        <div style={style} className="pt-2 pointer-events-none">
-          <div id={tooltipId} role="tooltip" className="w-64 p-2 bg-surface border border-border-main rounded shadow-xl text-xs font-normal text-sub whitespace-normal">
+        <div style={style} className={`${above ? 'pb-2' : 'pt-2'} pointer-events-none`}>
+          <div id={tooltipId} role="tooltip" className="w-full p-2 bg-surface border border-border-main rounded shadow-xl text-xs font-normal text-sub whitespace-normal">
             One hour of this method's output as a share of the item's GE trades in the last 24 hours.
             Higher means selling can push the price down.
           </div>

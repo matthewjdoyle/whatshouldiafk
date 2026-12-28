@@ -564,11 +564,28 @@ try {
     .find(row => row.innerText.includes(name))?.innerText.includes('Nature rune'), {}, longbows);
   assert.deepEqual(await row(longbows), offLongbows, 'Turning High alch off restores GE values');
 
+  // Method notes live in the Economics breakdown and next to method names, without jumping to Info.
   await page.click('::-p-aria(Average Gem Loot)');
-  await page.waitForSelector('#info-panel', { visible: true });
-  await page.waitForSelector('#crab-profit.bg-surface-hover');
+  await page.waitForSelector('[data-economics-popout="gemstone-crab"]', { visible: true });
+  assert.equal(await page.$eval('#info-panel', node => node.hidden), true, 'Breakdown opens inline instead of switching to Info');
+  assert.match(await page.$eval('[data-economics-popout="gemstone-crab"]', node => node.innerText), /Gem table[\s\S]*top 16 damage dealers/);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[data-economics-popout="gemstone-crab"]', { hidden: true });
+  await page.click('button[aria-label="Notes for Moonlight Antler Bolts"]');
+  await page.waitForSelector('[data-method-notes="moonlight-antler-bolts"]', { visible: true });
+  assert.match(await page.$eval('[data-method-notes="moonlight-antler-bolts"]', node => node.innerText), /1,800 antlers\/hr/);
+  assert.equal(await page.$eval('[data-method-notes="moonlight-antler-bolts"] a', node => node.href), 'https://oldschool.runescape.wiki/w/Money_making_guide/Fletching_moonlight_antler_bolts');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[data-method-notes="moonlight-antler-bolts"]', { hidden: true });
+
   await page.click('#graph-tab');
   assert.deepEqual(await page.$$eval('#graph-panel select', selects => selects.map(select => select.value)), ['xp', 'profit']);
+  // Graph popout shows method notes and Wiki sources alongside the method's stats.
+  await page.click(`${marker}[data-method-id="moonlight-antler-bolts"]`);
+  await waitForText(popout, '1,800 antlers/hr');
+  assert.equal(await page.$eval(`${popout} a`, node => node.href), 'https://oldschool.runescape.wiki/w/Money_making_guide/Fletching_moonlight_antler_bolts');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector(popout, { hidden: true });
 
   // Player lookups stay inside the app; no requests happen on startup or typing.
   await page.click('#methods-tab');
@@ -658,6 +675,13 @@ try {
     });
     assert.equal(barTooltipBounds.withinX && barTooltipBounds.withinY, true, `Bar tooltip stays within chart area: ${JSON.stringify(barTooltipBounds)}`);
   }
+
+  // Bar dialog also shows method notes for methods that have them.
+  await page.click('#graph-panel [aria-haspopup="dialog"][aria-label*="Gemstone Crab"]');
+  await page.waitForSelector('dialog[open]');
+  await waitForText('dialog[open]', 'top 16 damage dealers');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog[open]', { hidden: true });
 
   // Eligibility combines with existing filters before profit and graph plotting.
   await page.click('#skill-filter');
@@ -771,6 +795,9 @@ try {
   await page.screenshot({ path: 'node_modules/.tmp/player-lookup-desktop.png' });
   await page.click('#info-tab');
   await waitForText('#player-levels-info', 'which records a public hiscores snapshot');
+  for (const removed of ['#crab-profit', '#mlm-profit', '#eel-profit', '#salvage-profit', '#plank-make-profit']) {
+    assert.equal(await page.$(removed), null, `${removed} moved out of Info`);
+  }
   assert.equal(await page.$eval('#player-rsn', node => !!node.closest('header')), true);
   await page.click('#methods-tab');
   await page.focus('#player-rsn');

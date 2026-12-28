@@ -233,3 +233,29 @@ test('method variants and potion gear are well formed', () => {
     }
   }
 });
+
+test('method notes and sources are well formed and preserved by gear resolution', () => {
+  const noted = methods.filter(method => method.notes !== undefined || method.source !== undefined);
+  assert.ok(noted.length >= 21, 'Moved method notes live on their methods');
+  for (const method of methods) {
+    if (method.notes !== undefined) {
+      assert.ok(typeof method.notes === 'string' && method.notes.trim().length > 0, `${method.id} notes must be a non-empty string`);
+    }
+    if (method.source !== undefined) {
+      assert.ok(typeof method.source.label === 'string' && method.source.label.trim().length > 0, `${method.id} source label`);
+      assert.ok(typeof method.source.url === 'string' && /^https:\/\//.test(method.source.url), `${method.id} source url`);
+    }
+  }
+  const prayer = resolveMethod(methods.find(m => m.id === 'making-prayer-potions'), allGearIds);
+  assert.ok(prayer.notes?.includes('Reagent pouch'));
+  assert.equal(prayer.source?.url, 'https://oldschool.runescape.wiki/w/Herblore_training');
+  const mlm = resolveMethod(methods.find(m => m.id === 'motherlode-mine-upper'), allGearIds);
+  assert.ok(mlm.notes?.includes('600 pay-dirt'));
+  // Hourly loot agrees with the drop rates that the notes give.
+  const perHour = (id, itemId) => methods.find(m => m.id === id).outputs.find(output => output.id === itemId).amountPerHour;
+  assert.equal(perHour('motherlode-mine-upper', mlm.outputs.at(-1).id), 600 * 0.03125);
+  assert.equal(perHour('infernal-eels', 6529), 315 * 29 / 35 * 17);
+  assert.equal(perHour('infernal-eels', 11994), 315 * 4 / 35 * 3);
+  assert.equal(perHour('infernal-eels', 9194), 315 * 2 / 35);
+  assert.equal(mlm.source?.url, 'https://oldschool.runescape.wiki/w/Motherlode_Mine');
+});

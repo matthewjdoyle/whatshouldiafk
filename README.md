@@ -84,7 +84,7 @@ You can share these installers with others or install the application directly o
 
 The app uses a data-driven approach. You don't need to write any Rust or React code to add new methods.
 
-Simply open `src/data/methods.json` and add a new JSON block following the existing structure. As long as you provide accurate `id` numbers for inputs and outputs (obtainable from the OSRS Wiki), the application will automatically pull their live prices and rank the method alongside the others upon reload.
+Simply open `src/data/methods.json` and add a new JSON block following the existing structure. As long as you provide accurate `id` numbers for inputs and outputs (obtainable from the OSRS Wiki), the application will automatically pull their live prices and rank the method alongside the others upon reload. Optional `notes` (plain text explaining setup or calculation assumptions) and `source` (`{ "label": "...", "url": "https://..." }`) fields appear on the method's note popover, Economics breakdown, and Graph detail panels.
 
 If a method has a better version that needs extra gear, such as a Fish barrel, add it to that method's `variants` list instead of adding a new row. Each variant needs an `id`, a `name`, and the `gear` it uses (the IDs in `gearOptions` in `src/calculations/gear.ts`). Any of `level`, `afk`, `xp`, `inputs`, `outputs`, or `requirements` that a variant sets replaces the base value, and anything it leaves out comes from the base method. List variants from weakest to strongest. Each row shows the last variant allowed by the player's "Gear Owned" selection and, with the RSN level filter on, their levels.
 
