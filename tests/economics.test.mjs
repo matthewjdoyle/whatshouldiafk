@@ -259,3 +259,52 @@ test('method notes and sources are well formed and preserved by gear resolution'
   assert.equal(perHour('infernal-eels', 9194), 315 * 2 / 35);
   assert.equal(mlm.source?.url, 'https://oldschool.runescape.wiki/w/Motherlode_Mine');
 });
+
+test('untradeable items are valued through the GE items they exchange for', async () => {
+  const { untradeableItems, valueUntradeable } = await import('../src/calculations/conversions.ts');
+  const quote = price => ({ high: price, low: price });
+  const net = price => price - Math.min(Math.floor(price * 0.02), 5_000_000);
+  const gems = { 1623: 200, 1621: 400, 1619: 1000, 1617: 2000, 1631: 13000, 6571: 2_000_000 };
+  const prices = { ...Object.fromEntries(Object.entries(gems).map(([id, price]) => [id, quote(price)])), 1761: quote(80) };
+  const priceOf = id => prices[id] ? net(prices[id].low) : null;
+
+  // A bag full of gems holds 40 gems on average, so it is worth its expected contents.
+  const bag = untradeableItems.get(12012).exchanges.find(exchange => exchange.label === 'Bag full of gems');
+  assert.ok(Math.abs(bag.items.reduce((sum, item) => sum + item.amount, 0) - 40) < 1e-6);
+  const bagValue = 20 * net(200) + 13.8 * net(400) + 4.8 * net(1000) + 1.2 * net(2000) + 0.2 * net(13000) + 40 / 1e8 * net(2_000_000);
+  const clayValue = 100 * net(80);
+
+  // Outputs take the best exchange: soft clay for nuggets, the gem bag for stardust at these prices.
+  const nugget = valueUntradeable(12012, false, priceOf);
+  assert.equal(nugget.exchange.label, 'Soft clay pack');
+  assert.equal(nugget.price, Math.max(clayValue / 10, bagValue / 40));
+  const stardust = valueUntradeable(25527, false, priceOf);
+  assert.equal(stardust.exchange.label, 'Bag full of gems');
+  assert.ok(Math.abs(stardust.price - bagValue / 300) < 1e-9);
+  // An exchange with an unpriced item is skipped, and with none left the item stays unpriced.
+  assert.equal(valueUntradeable(12012, false, id => id === 1761 ? null : priceOf(id)).exchange.label, 'Bag full of gems');
+  assert.equal(valueUntradeable(25527, false, () => null), null);
+  assert.equal(valueUntradeable(1761, false, priceOf), null, 'Tradeable items have no exchange');
+
+  // Inputs take the cheapest source.
+  const seeds = { 4207: quote(300_000), 23959: quote(2_600_000), 23956: quote(4_500_000) };
+  const shard = valueUntradeable(23962, true, id => seeds[id]?.high ?? null);
+  assert.equal(shard.exchange.label, 'Enhanced crystal teleport seed');
+  assert.equal(shard.price, 2_600_000 / 150);
+
+  // The rows that earn these items now have a profit.
+  const mlm = methods.find(method => method.id === 'motherlode-mine-upper');
+  assert.ok(mlm.outputs.some(output => output.id === 12012 && output.name === 'Golden nugget'));
+  const mlmPrices = { ...prices, ...Object.fromEntries(mlm.outputs.filter(output => output.id !== 12012).map(output => [output.id, quote(100)])) };
+  const result = calculateMethod(mlm, mlmPrices, {});
+  const nuggets = result.itemPrices.find(item => item.id === 12012);
+  assert.equal(nuggets.price, clayValue / 10);
+  assert.equal(nuggets.tax, 0, 'The exchange value is already after tax');
+  assert.match(nuggets.exchange, /Soft clay pack \(100 soft clay\) per 10/);
+  assert.notEqual(result.profitPerHour, null);
+  for (const id of ['infernal-eels', 'shooting-stars']) {
+    const method = methods.find(m => m.id === id);
+    const untradeable = method.outputs.filter(output => untradeableItems.has(output.id));
+    assert.equal(untradeable.length, 1, `${id} earns one untradeable currency`);
+  }
+});

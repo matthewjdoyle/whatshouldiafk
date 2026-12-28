@@ -4,7 +4,7 @@ import type { Method, MethodResult, PricedItem } from '../calculations/profit';
 import { formatGp, getGpPerXp } from '../calculations/profit';
 import { ArrowUp, ArrowDown, Info } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { describeAlchedPrice, formatAfk, getMethodIconUrl, highAlchIconUrl, openExternalUrl } from './methodPresentation';
+import { describeAlchedPrice, formatAfk, formatItemPrice, getMethodIconUrl, highAlchIconUrl, openExternalUrl } from './methodPresentation';
 import { useInteractivePopout } from './useHoverPopout';
 import { MethodNotesContent } from './MethodNotes';
 import MarketDepthCell, { MarketDepthHeader } from './MarketDepthCell';
@@ -143,9 +143,9 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
               >
                 {prefix}{ip.name}
               </button>
-              <span className="text-muted whitespace-nowrap inline-flex items-center gap-1" title={ip.alch ? describeAlchItem(ip) : undefined}>
+              <span className="text-muted whitespace-nowrap inline-flex items-center gap-1" title={ip.exchange ?? (ip.alch ? describeAlchItem(ip) : undefined)}>
                 {ip.alch && <AlchIcon />}
-                {displayPrice === null ? 'Unavailable' : `${displayPrice.toLocaleString()} gp`}
+                {displayPrice === null ? 'Unavailable' : `${formatItemPrice(displayPrice)} gp`}
               </span>
             </div>
           );
@@ -216,14 +216,14 @@ const EconomicsCell: React.FC<{ result: MethodResult }> = ({ result }) => {
 
                 let valStr = 'Unavailable';
                 if (ip.price !== null) {
-                  valStr = ip.price.toLocaleString();
+                  valStr = formatItemPrice(ip.price);
                   if (isCostMode) {
                     valStr = `${(ip.amountPerHour / special.actionsPerHour).toLocaleString()} x ${valStr} gp`;
                   }
                 }
 
                 return (
-                  <div key={itemKey(ip)} className="flex justify-between items-center text-xs" title={ip.alch ? describeAlchItem(ip) : undefined}>
+                  <div key={itemKey(ip)} className="flex justify-between items-center text-xs" title={ip.exchange ?? (ip.alch ? describeAlchItem(ip) : undefined)}>
                     <span className={`${ip.isInput ? 'text-loss-dim' : 'text-profit-dim'} truncate mr-2 flex-1 inline-flex items-center gap-1`}>
                       {ip.alch && <AlchIcon />}
                       <span className="truncate">{ip.name}</span>

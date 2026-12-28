@@ -39,6 +39,11 @@ export function describeAlchedPrice(geNetPrice: number | null | undefined): stri
     : `High alch value. Sells for ${geNetPrice.toLocaleString()} gp on the GE after tax.`;
 }
 
+/** Whole gp. Untradeable items are priced per unit of an exchange, so their prices can be fractional. */
+export function formatItemPrice(price: number): string {
+  return Math.round(price).toLocaleString();
+}
+
 export async function openExternalUrl(url: string) {
   try {
     const { open } = await import('@tauri-apps/plugin-shell');

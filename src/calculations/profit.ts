@@ -1,6 +1,7 @@
 import type { SkillName } from '../player/profile.ts';
 import { getMarketDepth, type MarketDepth, type Volumes } from './marketDepth.ts';
 import { getAlchItem, natureRune } from './alching.ts';
+import { describeExchange, untradeableItems, valueUntradeable } from './conversions.ts';
 
 export interface ItemRate {
   id: number;
@@ -72,6 +73,8 @@ export interface PricedItem {
   alch?: boolean;
   /** For an alched output, the GE sell price after tax it would otherwise fetch. */
   geNetPrice?: number | null;
+  /** For an untradeable item, how its price was worked out from the GE items it exchanges for. */
+  exchange?: string;
 }
 
 export interface MethodResult {
@@ -128,12 +131,28 @@ export function calculateMethod(
   const inputPrices: PricedItem[] = [];
   const outputPrices: PricedItem[] = [];
 
+  // Untradeable items cost the cheapest way to buy them, and are worth the best way to spend them.
+  const buyPriceOf = (id: number) => getItemPrice(id, prices[id], true);
+  const sellNetOf = (id: number) => {
+    const price = getItemPrice(id, prices[id], false);
+    return price === null ? null : price - geTax(price);
+  };
+  const exchangeFor = (item: ItemRate, isInput: boolean) => {
+    if (!untradeableItems.has(item.id)) return null;
+    const value = valueUntradeable(item.id, isInput, isInput ? buyPriceOf : sellNetOf);
+    return value && { price: value.price, exchange: describeExchange(value, isInput) };
+  };
+
   function addInput(item: ItemRate, alch: boolean) {
-    const buyPrice = getItemPrice(item.id, prices[item.id], true);
+    const exchanged = exchangeFor(item, true);
+    const buyPrice = exchanged?.price ?? getItemPrice(item.id, prices[item.id], true);
     if (buyPrice !== null) cost += buyPrice * item.amountPerHour;
 
     const mapData = mapping[item.id.toString()];
-    inputPrices.push({ id: item.id, name: item.name, isInput: true, amountPerHour: item.amountPerHour, price: buyPrice, tax: 0, limit: mapData?.limit, ...(alch ? { alch } : {}) });
+    inputPrices.push({
+      id: item.id, name: item.name, isInput: true, amountPerHour: item.amountPerHour, price: buyPrice, tax: 0, limit: mapData?.limit,
+      ...(alch ? { alch } : {}), ...(exchanged ? { exchange: exchanged.exchange } : {}),
+    });
 
     if (mapData && mapData.limit) {
       const sustain = mapData.limit / item.amountPerHour;
@@ -160,6 +179,14 @@ export function calculateMethod(
         price: alchItem.highAlch, tax: 0, limit: mapData?.limit, alch: true,
         geNetPrice: sellPrice === null ? null : sellPrice - tax,
       });
+      continue;
+    }
+
+    const exchanged = exchangeFor(output, false);
+    if (exchanged) {
+      // The value is already after GE tax on the items it exchanges for.
+      revenue += exchanged.price * output.amountPerHour;
+      outputPrices.push({ id: output.id, name: output.name, isInput: false, amountPerHour: output.amountPerHour, price: exchanged.price, tax: 0, exchange: exchanged.exchange });
       continue;
     }
 

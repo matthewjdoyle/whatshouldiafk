@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { ChevronRight, X } from 'lucide-react';
 import type { MethodResult } from '../../calculations/profit';
-import { formatAfk } from '../methodPresentation';
+import { formatAfk, formatItemPrice } from '../methodPresentation';
 import { MethodNotesContent } from '../MethodNotes';
 import { formatNumber, getMetric, getMetricValue } from './graphData';
 import GraphIcon from './GraphIcon';
@@ -138,13 +138,14 @@ export default function MethodPopout({ result, index, count, onNext, left, top, 
               <li key={`${item.isInput}-${item.id}${item.alch ? '-alch' : ''}`} className="py-1.5">
                 <div className="flex justify-between gap-3">
                   <span className={item.isInput ? 'text-loss-dim' : 'text-profit-dim'}>{item.name}</span>
-                  <span className="shrink-0 tabular-nums">{item.price === null ? 'Unavailable' : `${formatNumber(item.price)} GP`}</span>
+                  <span className="shrink-0 tabular-nums">{item.price === null ? 'Unavailable' : `${formatItemPrice(item.price)} GP`}</span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-sub">
                   {item.isInput ? 'Input' : 'Output'} · {formatNumber(item.amountPerHour)}/hr
                   {item.alch ? (item.isInput ? ' · for alching' : ' · high alch') : ''}
                   {item.isInput && item.limit ? ` · GE limit ${formatNumber(item.limit)}/4h` : ''}
                 </p>
+                {item.exchange && <p className="mt-0.5 text-[11px] text-muted">{item.exchange}</p>}
               </li>
             ))}
           </ul>
