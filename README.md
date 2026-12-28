@@ -93,3 +93,24 @@ Gear that combines with other gear is calculated from a `gearModel` block instea
 Herblore potions use a `potionGear` block instead, and the app calculates every combination of amulet, Prescription goggles, and Reagent pouch. Put the potion base first in `inputs` and give the rates without any gear. Set `doses` to the doses per potion made (the amulets only add a dose below 4), `secondaryId` to the input the goggles save, and `reagentPouch` to the potions per hour and AFK timing with the pouch. Leave out `reagentPouch` when the pouch doesn't help, as with stackable secondaries.
 
 The "High alch" option values some outputs at their High Level Alchemy price, less a nature rune per cast. Those items are listed in `alchItems` in `src/calculations/alching.ts`, not in `methods.json`. Add an item there when it usually alches for more than it sells for (`reason: 'below-ge'`), or when the method runs somewhere alching is easier than a trip to the GE (`reason: 'location'`, with `methods` set to the rows it applies to). Copy `highAlch` from the item's OSRS Wiki page. `npm run check-alch` compares the list with live prices. It fails when an alch value is wrong, and lists outputs worth adding or removing.
+
+## Setup, tests and data
+
+You need Node.js 22.12 or later. Rust is only needed for the desktop app, along with the [Tauri system packages](https://v2.tauri.app/start/prerequisites/) on Linux.
+
+```bash
+npm ci                  # install
+npm run dev             # website at http://localhost:5173
+npm test                # unit tests
+npm run lint
+npm run build           # type check, then build into dist/
+npm run test:browser    # Chromium smoke test, reads dist/, so build first
+```
+
+`npm run test:browser` needs a browser that reports a mouse. On a machine without one, headless Chromium turns off hover styles and the test times out at the row hover check.
+
+Where the data lives:
+
+- `src/data/methods.json` holds every method, with its XP rates, inputs and outputs. Gear is in `src/calculations/gear.ts` and High Alchemy items are in `src/calculations/alching.ts`.
+- Prices and trade volumes come from the OSRS Wiki prices API while the app is open. Player levels come from Wise Old Man.
+- A visitor's settings stay in their browser's local storage. There is no database and no `.env` file.
