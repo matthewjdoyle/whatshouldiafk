@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import { compareMethods, createScale, getAxisLabel, getMetric } from './graphData';
+import { clampTooltipPosition, compareMethods, createScale, getAxisLabel, getMetric } from './graphData';
 import type { GraphPoint, MetricId } from './graphData';
 import { findClosestPoint, getIconPoints, groupCoincidentPoints } from './scatterPoints';
 import GraphIcon from './GraphIcon';
@@ -20,8 +20,10 @@ const idleIconGap = 6;
 export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Props) {
   const plotRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
   const buttonsRef = useRef(new Map<string, HTMLButtonElement>());
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [tooltipHeight, setTooltipHeight] = useState(0);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -85,6 +87,23 @@ export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Pr
     ? Math.max(previewWidth / 2 + 8, Math.min(width - previewWidth / 2 - 8, activeSpot.left)) : activeSpot?.left;
   const previewTop = activeSpot && activeSpot.members.length > 1
     ? Math.max(previewHeight / 2 + 8, Math.min(height - previewHeight / 2 - 8, activeSpot.top)) : activeSpot?.top;
+  const tooltipWidth = Math.min(208, Math.max(0, width - 16));
+
+  useLayoutEffect(() => {
+    setTooltipHeight(tooltipRef.current?.offsetHeight ?? 0);
+  }, [activeSpot, selected, tooltipWidth, xMetric, yMetric]);
+
+  const tooltipPosition = activeSpot && !selected && previewLeft !== undefined && previewTop !== undefined
+    ? clampTooltipPosition({
+      containerWidth: width,
+      containerHeight: height,
+      anchorX: previewLeft,
+      anchorTop: previewTop - previewHeight / 2,
+      anchorBottom: previewTop + previewHeight / 2,
+      tooltipWidth,
+      tooltipHeight,
+    })
+    : null;
 
   const isInPopout = (target: EventTarget | null) => target instanceof Element && !!target.closest('#scatter-method-popout');
   const spotAtPointer = (event: { clientX: number; clientY: number }) => {
@@ -131,7 +150,7 @@ export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Pr
               <text x={left - 8} dy="0.35em" textAnchor="end" className="fill-sub text-[11px] tabular-nums">{yScale.formatTick(tick)}</text>
             </g>
           ))}
-          <path d={`M ${left} ${top} V ${bottom} H ${right}`} className="fill-none stroke-current text-muted" />
+          <path d={`M ${left} ${top} V ${bottom} H ${right} V ${top} Z`} className="fill-none stroke-current text-muted" />
           <text x={(left + right) / 2} y={height - 10} textAnchor="middle" className="fill-main text-xs font-medium">{xLabel}</text>
           <text transform={`translate(15 ${(top + bottom) / 2}) rotate(-90)`} textAnchor="middle" className="fill-main text-xs font-medium">{yLabel}</text>
         </svg>
@@ -177,9 +196,13 @@ export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Pr
                 <GraphIcon method={point.result.method} size={80} />
               </span>
             ))}
+          </div>
+          {tooltipPosition && (
             <div
-              style={{ left: '50%', width: 208 }}
-              className={`absolute -translate-x-1/2 rounded-md border border-border-main bg-surface p-2.5 text-xs shadow-lg ${(previewTop ?? 0) > height - previewHeight / 2 - 80 ? 'bottom-full mb-1' : 'top-full mt-1'}`}
+              ref={tooltipRef}
+              data-scatter-tooltip=""
+              style={{ left: tooltipPosition.left, top: tooltipPosition.top, width: tooltipWidth }}
+              className="absolute rounded-md border border-border-main bg-surface p-2.5 text-xs shadow-lg"
             >
               <p className="font-semibold text-main">{activeSpot.members.length === 1 ? activeSpot.members[0].result.method.name : `${activeSpot.members.length} methods at this point`}</p>
               <dl className="mt-1 grid grid-cols-[auto_auto] justify-between gap-x-4 gap-y-0.5">
@@ -193,7 +216,7 @@ export default function ScatterPlot({ points, xMetric, yMetric, logX, logY }: Pr
                 ))}
               </dl>
             </div>
-          </div>
+          )}
         </div>
       )}
       {selected && selectedSpot && (

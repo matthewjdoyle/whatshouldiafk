@@ -214,3 +214,49 @@ export function createScale(values: number[], metricId: MetricId, targetTicks: n
   }
   return { ticks, position, formatTick: tickFormat.format };
 }
+
+export function clampTooltipPosition({
+  containerWidth,
+  containerHeight,
+  anchorX,
+  anchorTop,
+  anchorBottom,
+  tooltipWidth,
+  tooltipHeight,
+  preferAbove = false,
+  gap = 4,
+  margin = 8,
+}: {
+  containerWidth: number;
+  containerHeight: number;
+  anchorX: number;
+  anchorTop: number;
+  anchorBottom: number;
+  tooltipWidth: number;
+  tooltipHeight: number;
+  preferAbove?: boolean;
+  gap?: number;
+  margin?: number;
+}) {
+  const maxLeft = Math.max(margin, containerWidth - tooltipWidth - margin);
+  const left = Math.max(margin, Math.min(maxLeft, anchorX - tooltipWidth / 2));
+
+  const maxTop = Math.max(margin, containerHeight - tooltipHeight - margin);
+  const belowTop = anchorBottom + gap;
+  const aboveTop = anchorTop - gap - tooltipHeight;
+  const fitsBelow = belowTop >= margin && belowTop <= maxTop;
+  const fitsAbove = aboveTop >= margin && aboveTop <= maxTop;
+
+  let top: number;
+  if (preferAbove) {
+    if (fitsAbove) top = aboveTop;
+    else if (fitsBelow) top = belowTop;
+    else top = Math.max(margin, Math.min(maxTop, anchorTop - margin >= containerHeight - margin - anchorBottom ? margin : maxTop));
+  } else {
+    if (fitsBelow) top = belowTop;
+    else if (fitsAbove) top = aboveTop;
+    else top = Math.max(margin, Math.min(maxTop, containerHeight - margin - anchorBottom >= anchorTop - margin ? maxTop : margin));
+  }
+
+  return { left, top };
+}

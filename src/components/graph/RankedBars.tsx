@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import { compareMethods, createScale, getAxisLabel, getMetric } from './graphData';
+import { clampTooltipPosition, compareMethods, createScale, getAxisLabel, getMetric } from './graphData';
 import type { BarOrientation, GraphPoint, MetricId } from './graphData';
 import GraphIcon from './GraphIcon';
 
@@ -16,7 +16,9 @@ const tooltipWidth = 208;
 
 export default function RankedBars({ points, metricId, logarithmic, orientation, onOpen }: Props) {
   const plotRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  const [tooltipHeight, setTooltipHeight] = useState(0);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const activeId = hover?.id ?? focusedId;
@@ -64,7 +66,27 @@ export default function RankedBars({ points, metricId, logarithmic, orientation,
     x: horizontal ? left : active.center,
     y: horizontal ? active.center : (baseline + active.end) / 2,
   });
-  const previewBelow = preview && preview.y < 92;
+  const activeMethodId = active?.result.method.id;
+  const activeValue = active?.x;
+  const barTooltipWidth = Math.min(tooltipWidth, Math.max(0, width - 16));
+
+  useLayoutEffect(() => {
+    setTooltipHeight(tooltipRef.current?.offsetHeight ?? 0);
+  }, [activeMethodId, activeValue, metricId, barTooltipWidth]);
+
+  const tooltipPosition = preview && active && width >= tooltipWidth + 16
+    ? clampTooltipPosition({
+      containerWidth: width,
+      containerHeight: height,
+      anchorX: preview.x,
+      anchorTop: preview.y,
+      anchorBottom: preview.y,
+      tooltipWidth: barTooltipWidth,
+      tooltipHeight,
+      preferAbove: true,
+      gap: 12,
+    })
+    : null;
 
   const previewBar = (event: PointerEvent<HTMLButtonElement>, id: string) => {
     if (event.pointerType === 'touch') return;
@@ -116,7 +138,7 @@ export default function RankedBars({ points, metricId, logarithmic, orientation,
                 </g>
               );
             })}
-            <path d={`M ${left} ${top} V ${bottom} H ${right}`} className="fill-none stroke-border-main" />
+            <path d={`M ${left} ${top} V ${bottom} H ${right} V ${top} Z`} className="fill-none stroke-border-main" />
             {bars.map(({ result: { method, profitPerHour }, x, center, end, profitStatus }) => {
               const start = Math.min(baseline, end);
               const length = Math.abs(end - baseline);
@@ -201,14 +223,13 @@ export default function RankedBars({ points, metricId, logarithmic, orientation,
           })}
         </>
       )}
-      {preview && active && width >= tooltipWidth + 16 && (
+      {tooltipPosition && active && (
         <div
+          ref={tooltipRef}
           aria-hidden="true"
-          style={{
-            left: Math.min(Math.max(8, preview.x - tooltipWidth / 2), width - tooltipWidth - 8),
-            top: preview.y + (previewBelow ? 12 : -12),
-          }}
-          className={`pointer-events-none absolute z-20 flex w-52 items-center gap-2 rounded-md border border-border-main bg-surface p-2.5 text-xs shadow-lg ${previewBelow ? '' : '-translate-y-full'}`}
+          data-bar-tooltip=""
+          style={{ left: tooltipPosition.left, top: tooltipPosition.top, width: barTooltipWidth }}
+          className="pointer-events-none absolute z-20 flex items-center gap-2 rounded-md border border-border-main bg-surface p-2.5 text-xs shadow-lg"
         >
           <GraphIcon key={active.result.method.id} method={active.result.method} profitStatus={active.profitStatus} />
           <div className="min-w-0">

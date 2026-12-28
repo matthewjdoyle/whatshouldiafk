@@ -299,7 +299,7 @@ try {
     }, {}, width);
     await page.mouse.move(0, 0);
     const geometry = await page.$eval('#graph-panel [aria-label^="Scatter plot"]', plot => ({
-      axis: plot.querySelector('path').getAttribute('d').match(/M ([\d.]+) ([\d.]+) V ([\d.]+) H ([\d.]+)/).slice(1).map(Number),
+      axis: plot.querySelector('path').getAttribute('d').match(/^M ([\d.]+) ([\d.]+) V ([\d.]+) H ([\d.]+) V \2 Z$/).slice(1).map(Number),
       dots: [...plot.querySelectorAll('button[data-method-id]')].map(node => ({ id: node.dataset.methodId, left: parseFloat(node.style.left), top: parseFloat(node.style.top) })),
     }));
     const expectedIcons = geometry.dots.filter(point => geometry.dots.every(other =>
@@ -338,6 +338,17 @@ try {
       await page.waitForFunction(id => !!document.querySelector(`[data-preview-method-id="${id}"]`), {}, members[0].id);
       const visible = await page.$$eval('[data-preview-method-id]', nodes => nodes.map(node => node.dataset.previewMethodId).sort());
       assert.deepEqual(visible, members.map(method => method.id).sort(), `Only exact overlaps share hover icons at ${width}px`);
+      const tooltipBounds = await page.$eval('#graph-panel [aria-label^="Scatter plot"]', plot => {
+        const area = plot.getBoundingClientRect();
+        const tooltip = plot.querySelector('[data-scatter-tooltip]').getBoundingClientRect();
+        return {
+          withinX: tooltip.left >= area.left - 0.5 && tooltip.right <= area.right + 0.5,
+          withinY: tooltip.top >= area.top - 0.5 && tooltip.bottom <= area.bottom + 0.5,
+          tooltip: { left: tooltip.left, right: tooltip.right, top: tooltip.top, bottom: tooltip.bottom },
+          area: { left: area.left, right: area.right, top: area.top, bottom: area.bottom },
+        };
+      });
+      assert.equal(tooltipBounds.withinX && tooltipBounds.withinY, true, `Scatter tooltip stays within chart area for ${members[0].id} at ${width}px: ${JSON.stringify(tooltipBounds)}`);
     }
     const after = await page.$$eval(marker, nodes => nodes.map(node => ({ id: node.dataset.methodId, left: parseFloat(node.style.left), top: parseFloat(node.style.top) })));
     assert.deepEqual(after, geometry.dots, 'Hover never shifts the points');
@@ -630,7 +641,23 @@ try {
   await page.waitForSelector('#graph-panel [aria-haspopup="dialog"]');
   const bars = await page.$$eval('#graph-panel [aria-haspopup="dialog"]', nodes => nodes.map(node => node.getAttribute('aria-label')));
   assert.equal(bars.length, expected.length);
+  assert.match(await page.$eval('#graph-panel [aria-label*="bar chart"] svg path', node => node.getAttribute('d')), /^M [\d.]+ ([\d.]+) V [\d.]+ H [\d.]+ V \1 Z$/);
   for (const method of expected) assert.ok(bars.some(label => label.includes(method.name)));
+  for (const selector of ['#graph-panel [aria-haspopup="dialog"]:first-of-type', '#graph-panel [aria-haspopup="dialog"]:last-of-type']) {
+    await page.hover(selector);
+    await page.waitForSelector('[data-bar-tooltip]');
+    const barTooltipBounds = await page.$eval('#graph-panel [aria-label*="bar chart"]', chart => {
+      const area = chart.getBoundingClientRect();
+      const tooltip = chart.querySelector('[data-bar-tooltip]').getBoundingClientRect();
+      return {
+        withinX: tooltip.left >= area.left - 0.5 && tooltip.right <= area.right + 0.5,
+        withinY: tooltip.top >= area.top - 0.5 && tooltip.bottom <= area.bottom + 0.5,
+        tooltip: { left: tooltip.left, right: tooltip.right, top: tooltip.top, bottom: tooltip.bottom },
+        area: { left: area.left, right: area.right, top: area.top, bottom: area.bottom },
+      };
+    });
+    assert.equal(barTooltipBounds.withinX && barTooltipBounds.withinY, true, `Bar tooltip stays within chart area: ${JSON.stringify(barTooltipBounds)}`);
+  }
 
   // Eligibility combines with existing filters before profit and graph plotting.
   await page.click('#skill-filter');

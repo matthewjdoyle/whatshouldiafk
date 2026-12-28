@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { findClosestPoint, getIconPoints, groupCoincidentPoints } from '../src/components/graph/scatterPoints.ts';
+import { clampTooltipPosition } from '../src/components/graph/graphData.ts';
 
 test('only exactly coincident coordinates share a spot; nearby points are not combined or displaced', () => {
   const points = Object.freeze([
@@ -67,4 +68,64 @@ test('idle icon eligibility follows resized coordinates and filtered neighbors',
 test('empty graphs have neither a spot nor a hovered point', () => {
   assert.deepEqual(groupCoincidentPoints([]), []);
   assert.equal(findClosestPoint([], 10, 20, 14), null);
+});
+
+test('tooltip positioning clamps horizontally and flips vertically to stay inside the chart area', () => {
+  // Left edge: 208px tooltip centered at x=66 would reach -38 without clamping.
+  assert.deepEqual(clampTooltipPosition({
+    containerWidth: 320,
+    containerHeight: 640,
+    anchorX: 66,
+    anchorTop: 100,
+    anchorBottom: 180,
+    tooltipWidth: 208,
+    tooltipHeight: 96,
+  }), { left: 8, top: 184 });
+
+  // Right edge: 208px tooltip centered at x=1160 on a 1200px chart clamps to right margin.
+  assert.deepEqual(clampTooltipPosition({
+    containerWidth: 1200,
+    containerHeight: 800,
+    anchorX: 1160,
+    anchorTop: 100,
+    anchorBottom: 180,
+    tooltipWidth: 208,
+    tooltipHeight: 96,
+  }), { left: 984, top: 184 });
+
+  // Bottom edge with tall multi-line tooltip (> 80px): flips cleanly above the anchor.
+  assert.deepEqual(clampTooltipPosition({
+    containerWidth: 1200,
+    containerHeight: 800,
+    anchorX: 500,
+    anchorTop: 635,
+    anchorBottom: 715,
+    tooltipWidth: 208,
+    tooltipHeight: 110,
+  }), { left: 396, top: 521 });
+
+  // Oversized anchor that leaves room on neither side still clamps strictly within container bounds.
+  const oversized = clampTooltipPosition({
+    containerWidth: 320,
+    containerHeight: 640,
+    anchorX: 160,
+    anchorTop: 20,
+    anchorBottom: 620,
+    tooltipWidth: 208,
+    tooltipHeight: 100,
+  });
+  assert.ok(oversized.top >= 8 && oversized.top + 100 <= 632);
+
+  // Bar tooltips prefer above and flip below near the top when a tall tooltip would clip.
+  assert.deepEqual(clampTooltipPosition({
+    containerWidth: 800,
+    containerHeight: 640,
+    anchorX: 200,
+    anchorTop: 95,
+    anchorBottom: 95,
+    tooltipWidth: 208,
+    tooltipHeight: 100,
+    preferAbove: true,
+    gap: 12,
+  }), { left: 96, top: 107 });
 });
